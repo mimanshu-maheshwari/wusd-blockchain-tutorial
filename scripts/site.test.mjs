@@ -153,3 +153,29 @@ test('first run precedes support files and burn architecture introduces separate
   assert.match(burn, /<dt>Burn ID<\/dt>[\s\S]*<dt>Event location<\/dt>[\s\S]*<dt>Payout ID<\/dt>/)
   assert.match(burn, /Lesson 16\.1 builds that banking side/)
 })
+
+
+test('Kubernetes recovery setup and Finish handle skipped intermediate Git checkpoints', () => {
+  for (const id of ['21', '24']) {
+    const lesson = read(pageFor(id))
+    const verification = lesson.indexOf('id="verify"')
+    const mkdir = lesson.indexOf('mkdir -p ~/wusd-course/lab-tools')
+    const setup = lesson.indexOf('href="kubernetes-lab.html#prepare-lab"')
+    assert.ok(setup >= 0 && setup < verification)
+    assert.ok(verification >= 0 && verification < lesson.indexOf('<h2>Hands-on lab</h2>'))
+    assert.ok(mkdir >= 0 && mkdir < lesson.indexOf('download="kubernetes-recovery.sh"'))
+  }
+  const git = decode(read('finish.html').split('class="panel git-checkpoint"')[1].split('</details>')[0])
+  for (const { path, action } of checkpoints['3'].files) {
+    if (action === 'Remove') assert.ok(git.includes("git add -u -- '" + path + "'"), path)
+  }
+  const guide = decode(read('kubernetes-lab.html'))
+  assert.ok(guide.includes('(set -e\ncd "$HOME/wusd-course"'))
+  assert.ok(guide.includes('If backup is interrupted'))
+  for (const [id] of lessons) {
+    const content = read(pageFor(id))
+    for (const match of content.matchAll(/class="file-later"><strong>Coming later<\/strong> <a href="[^"]+">Lesson ([\d.]+)/g)) {
+      assert.ok(Number(match[1]) > Number(id), id)
+    }
+  }
+})

@@ -16,7 +16,7 @@ const headings14 = {
 }
 
 export function renderSource(id, checkpoint, blobs, options, starterFiles = {}) {
-  const { escape, block, write, snapshot, plan, authored, lessonLink, firstCheck } = options
+  const { escape, block, write, snapshot, coursePaths, plan, authored, lessonLink, firstCheck } = options
   const [,, reference] = plan
   const paths = checkpoint.files
   const order = Object.fromEntries(paths.map((file, index) => [file.path, index + 1]))
@@ -42,7 +42,7 @@ export function renderSource(id, checkpoint, blobs, options, starterFiles = {}) 
       + escape(path) + '</code></h3></div>'
     const context = '<div class="file-explanation"><p><strong>What to notice</strong> ' + format(explanation)
       + '</p><p><strong>How it fits</strong> ' + format(connection) + '</p>'
-      + (later ? '<p class="file-later"><strong>Coming later</strong> ' + lessonLink(later) + '</p>' : '') + '</div>'
+      + (later && Number(later) > Number(id) ? '<p class="file-later"><strong>Coming later</strong> ' + lessonLink(later) + '</p>' : '') + '</div>'
     const transition = id === '14' && headings14[path]
       ? '<div class="work-transition"><h3>' + escape(headings14[path][0]) + '</h3><p>' + escape(headings14[path][1]) + '</p></div>' : ''
     if (action === 'Remove') {
@@ -80,11 +80,12 @@ export function renderSource(id, checkpoint, blobs, options, starterFiles = {}) 
   const changed = id === 'finish' ? Object.values(snapshot) : paths.filter(file => file.action !== 'Remove')
   const optionalInGit = path => optionalSupport(path) || (id === 'finish' && ['README.md', 'bridge-service/HELP.md'].includes(path))
   const optionalFiles = changed.filter(({ path }) => optionalInGit(path))
-  const removed = paths.filter(file => file.action === 'Remove')
+  const removed = id === 'finish' ? [...coursePaths].filter(path => !snapshot[path])
+    : paths.filter(file => file.action === 'Remove').map(file => file.path)
   const stage = [
     changed.length ? 'git add -- ' + changed.filter(({ path }) => !optionalInGit(path)).map(({ path }) => quote(path)).join(' \\\n  ') : '',
     ...optionalFiles.map(({ path }) => 'if [ -f ' + quote(path) + ' ]; then git add -- ' + quote(path) + '; fi'),
-    ...(id === 'finish' ? [] : removed).map(({ path }) => 'if git ls-files --error-unmatch -- ' + quote(path) + ' >/dev/null 2>&1; then git add -u -- ' + quote(path) + '; fi')
+    ...removed.map(path => 'if git ls-files --error-unmatch -- ' + quote(path) + ' >/dev/null 2>&1; then git add -u -- ' + quote(path) + '; fi')
   ].filter(Boolean).join('\n')
   const manifest = paths.map(({ action, path, hash, mode }) =>
     action === 'Remove' ? { action, path } : { action, path, mode, hash, asset: assetFor(hash), binary: blobs[hash].text === undefined })

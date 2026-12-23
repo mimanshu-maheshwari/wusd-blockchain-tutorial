@@ -33,7 +33,20 @@
   ],
   "24": [
     "First finish the source-building lessons. Then run the live deploy and settle exercise from Lesson 21 and leave the source cluster reachable. Backup suspends scheduled work and waits for application writers to stop before fingerprinting PostgreSQL and Kafka. After sealing the bundle, the source storage workloads stay stopped. Restore creates the separate recovery cluster, writes four fresh volumes, and starts only PostgreSQL, Kafka, and Besu for comparison.",
-    "cd \"$HOME/wusd-course/wusd-lab\"\nSTATE=\"$HOME/wusd-course/wusd-lab-private/kubernetes\"\nTOOL=\"$HOME/wusd-course/lab-tools/kubernetes-recovery.sh\"\nbash \"$TOOL\" backup . \"$STATE\"\npython3 infrastructure/disaster-recovery/dr.py verify \\\n  --directory \"$STATE/checkpoint\" --public-key \"$STATE/backup-sign.pub\"\nbash \"$TOOL\" restore . \"$STATE\"\nkubectl --kubeconfig \"$STATE/kubeconfig\" --context k3d-wusd-dr -n wusd get deploy,sts,pods,pvc"
+    [
+      [
+        "Seal the source checkpoint",
+        "cd \"$HOME/wusd-course/wusd-lab\"\nSTATE=\"$HOME/wusd-course/wusd-lab-private/kubernetes\"\nTOOL=\"$HOME/wusd-course/lab-tools/kubernetes-recovery.sh\"\nbash \"$TOOL\" backup . \"$STATE\""
+      ],
+      [
+        "Verify the checkpoint",
+        "cd \"$HOME/wusd-course/wusd-lab\"\nSTATE=\"$HOME/wusd-course/wusd-lab-private/kubernetes\"\npython3 infrastructure/disaster-recovery/dr.py verify \\\n  --directory \"$STATE/checkpoint\" --public-key \"$STATE/backup-sign.pub\""
+      ],
+      [
+        "Restore and compare in a separate cluster",
+        "cd \"$HOME/wusd-course/wusd-lab\"\nSTATE=\"$HOME/wusd-course/wusd-lab-private/kubernetes\"\nTOOL=\"$HOME/wusd-course/lab-tools/kubernetes-recovery.sh\"\nbash \"$TOOL\" restore . \"$STATE\"\nkubectl --kubeconfig \"$STATE/kubeconfig\" --context k3d-wusd-dr -n wusd get deploy,sts,pods,pvc"
+      ]
+    ]
   ],
   "16.2": [
     "The default task checks the infrastructure. The separate tagged suite checks ledger durability, duplicate deposits and Kafka outage recovery using the bank JAR. Run it after the default task succeeds. The complete bank-to-bridge round trip is the final rehearsal.",

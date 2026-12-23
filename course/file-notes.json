@@ -46,7 +46,7 @@
   "DepositService.java": [
     "Implement the decision about how to accept a deposit and what a repeated request means for this checkpoint.",
     "This layer coordinates business rules and amount conversion, while storage remains replaceable behind an interface.",
-    "The controller calls the service; the service calls `DepositRepository`. That boundary lets the next checkpoint swap in PostgreSQL.",
+    "The controller calls the service, which relies on the DepositRepository interface for storage.",
     "3"
   ],
   "DepositRepository.java": [
@@ -57,7 +57,7 @@
   "InMemoryDepositRepository.java": [
     "Provide an in-memory storage adapter so the first deposit request is usable.",
     "Process-local storage is sufficient for the first exercise and disappears when the Java process ends.",
-    "`DepositService` uses the `DepositRepository` interface; PostgreSQL replaces this adapter in the next storage exercise.",
+    "The repository interface lets the service use this in-memory adapter for tests and a JDBC adapter for durable storage.",
     "3"
   ],
   "JdbcDepositRepository.java": [
@@ -197,7 +197,7 @@
   "CoreBankingSettlementClient.java": [
     "Send the verified-mint notice with enough identity for banking to recognize a retry.",
     "The HTTP boundary can lose a response after a remote commit. Repeated delivery has to represent the same settlement.",
-    "The notice worker calls the client; the banking-side persistence is introduced later.",
+    "The notice worker calls this HTTP client. The bank gains a dedicated acknowledgment endpoint in its clustered deployment.",
     "21"
   ],
   "BurnEvent.java": [
@@ -233,7 +233,7 @@
   "CoreBankingPayoutClient.java": [
     "Build one payout request whose identity will stay the same if the HTTP response is lost.",
     "The stable idempotency key lets the banking side recognize repeated delivery. The bridge cannot control whether the remote transaction commits.",
-    "`PayoutWorker` calls the bank API through this client. The simulator’s independent ledger arrives in Lesson 16.1.",
+    "PayoutWorker calls this client at the boundary between the bridge obligation and the bank ledger.",
     "16.1"
   ],
   "PayoutWorker.java": [
@@ -304,10 +304,9 @@
     "It reads command state from `IncidentStore` and invokes `RemediationGateway` through a defined boundary."
   ],
   "BoundedExecutor.java": [
-    "Set a hard admission limit for one workload and make overload observable.",
-    "A bounded queue protects the process when jobs arrive faster than its dependencies respond.",
-    "`WorkloadExecutors` assigns limits per workload; metrics later report capacity and rejections.",
-    "22"
+    "Decide what to return when all available work slots are already in use.",
+    "The semaphore admits work with tryAcquire. With no permit it returns Optional.empty immediately. Admitted tasks run on virtual threads.",
+    "Workers can clear their in-flight flag if admission fails and try again on a later tick."
   ],
   "FinancialDeploymentPreflight.java": [
     "Create startup checks that can distinguish the expected chain and contract from a wrong configuration.",
@@ -335,5 +334,20 @@
     "The mint accepts a deposit identity only once, records what was minted, and emits evidence the bridge can verify.",
     "`WusdAbi` prepares the call; `WusdMintVerifier` checks the resulting evidence. Burning comes later.",
     "14"
+  ],
+  "21:BridgeServiceApplication.java": [
+    "Choose which code should run in a web service, a migration job, and an audit job.",
+    "WUSD_PROCESS_MODE selects service, migrate, or audit. The one-shot jobs start without an HTTP server.",
+    "The Kubernetes deployment uses service mode and probes it through Actuator. The migration Job and audit CronJob use the other entry points."
+  ],
+  "21:BankMintNoticeController.java": [
+    "Sketch the endpoint that accepts a verified mint notice and authenticates the bridge.",
+    "The transactional handler authenticates the caller, validates the notice, and uses JdbcTemplate to store the acknowledgment. A retry can reuse the stored acknowledgment.",
+    "The bridge settlement client calls this endpoint. The write goes directly to the bank database."
+  ],
+  "ClusterIngressGuard.java": [
+    "Decide which demo requests may bypass Kafka when cluster workers are active.",
+    "The filter responds with HTTP 403 for demo and direct-deposit POSTs in clustered mode.",
+    "The production-shaped ingress reaches the bridge via Kafka; the local demo endpoints are still useful in the single-service labs."
   ]
 }

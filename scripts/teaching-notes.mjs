@@ -68,8 +68,8 @@ function javaNote(file, text, link, moment) {
   }
   const added = (file.change ?? '').split('\n').filter(line => /^\+[^+]/.test(line)).join('\n')
   const method = (added || text).match(/\b(?:public|private|static)\s+(?!class\b|record\b|interface\b)[\w<>?,\[\]. ]+\s+(\w+)\s*\(/)?.[1]
-  if (/\b(?:interface|record|enum)\s+/.test(text)) {
-    const kind = text.match(/\b(interface|record|enum)\s+/)?.[1]
+  const kind = text.match(/^\s*(?:(?:public|abstract|sealed|non-sealed|final)\s+)*(class|interface|record|enum)\s+\w+/m)?.[1]
+  if (kind && kind !== 'class') {
     const shape = kind === 'interface' ? 'the operations callers need, independently of their implementation'
       : kind === 'enum' ? 'a closed set of meaningful states or choices'
       : 'the named fields passed together across this boundary'
@@ -150,7 +150,7 @@ export function fileNotes(id, file, snapshot, blobs, authored, moment) {
     const names = [...text.matchAll(/^\s*(?:kind|name|image|topic|server|port|storageClassName):\s+([^\s|{}]+)\s*$/gm)]
       .map(match => match[1].replaceAll('"','')).filter((value, index, values) => values.indexOf(value) === index).slice(0, 3)
     const components = names.map(quote).join(', ')
-    const context = file.path.includes('kubernetes') || /^kind:/m.test(text) ? 'Kubernetes applies these resources when creating or updating the lab.'
+    const context = file.path.startsWith('infrastructure/kubernetes/') || /^kind:/m.test(text) ? 'Kubernetes applies these resources when creating or updating the lab.'
       : name.startsWith('application') ? 'The module reads this configuration on startup. Check the service, client, and test that consume these settings.'
       : file.path.startsWith('contracts') ? 'Foundry reads this configuration before building and testing the Solidity module.'
       : 'The corresponding tooling or test runner reads this file in the current lab.'
