@@ -1,0 +1,26 @@
+{
+  "3": [
+    "Start the lesson’s infrastructure before bootRun. Check the Compose service names and migrations from the same learner checkout.",
+    "docker compose -f infrastructure/docker/compose.yaml up -d\ndocker compose -f infrastructure/docker/compose.yaml ps\n# Start the bridge from another Bash session.\n(cd bridge-service && bash ./gradlew bootRun)"
+  ],
+  "10": [
+    "Start the reference development node using Lab reference. These read-only commands work without a signing account. A private chain can reuse a chain ID, so record the genesis hash too.",
+    "RPC_URL=http://localhost:8545\ncast chain-id --rpc-url \"$RPC_URL\"\ncast block-number --rpc-url \"$RPC_URL\"\ncast block 0 --json --rpc-url \"$RPC_URL\" | jq -r .hash"
+  ],
+  "12": [
+    "Prepare the Foundry libraries in the learner project. Clone the pinned OpenZeppelin tag; record the forge-std revision immediately and use that SHA for subsequent restores. Create or import an encrypted Foundry account named wusd-dev-deployer, and fund its address from your disposable development network before broadcasting. This example uses that development account for both initial roles.",
+    "mkdir -p contracts/lib\n# Run the two clones only if the destinations do not already exist.\ngit clone --depth 1 --branch v5.4.0 https://github.com/OpenZeppelin/openzeppelin-contracts.git contracts/lib/openzeppelin-contracts\ngit clone https://github.com/foundry-rs/forge-std.git contracts/lib/forge-std\ngit -C contracts/lib/forge-std rev-parse HEAD\n(cd contracts && forge build && forge test --match-path 'test/WUSD*.t.sol' -vv)\n\nRPC_URL=http://localhost:8545\ncast chain-id --rpc-url \"$RPC_URL\"\nADMIN=$(cast wallet address --account wusd-dev-deployer)\nMINTER=$ADMIN\ncast balance \"$ADMIN\" --rpc-url \"$RPC_URL\"\n(cd contracts && forge create src/WUSD.sol:WUSD --account wusd-dev-deployer \\\n  --rpc-url \"$RPC_URL\" --broadcast --constructor-args \"$ADMIN\" \"$MINTER\")\n# Set WUSD_ADDRESS to the deployment output. Save the address and transaction hash.\ncast code \"$WUSD_ADDRESS\" --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" 'symbol()(string)' --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" 'decimals()(uint8)' --rpc-url \"$RPC_URL\""
+  ],
+  "14": [
+    "The new contract has different bytecode. Deploy the Lesson 14 version in the development lab before using its burn methods. Run the Foundry burn tests and inspect the ABI for the event the Java indexer decodes.",
+    "(cd contracts && forge test --match-path 'test/WUSD*.t.sol' -vv)\n(cd contracts && forge inspect src/WUSD.sol:WUSD abi)"
+  ],
+  "18": [
+    "Virtual-thread capacity and the limit of a downstream dependency are separate. If the standalone Java file has not yet appeared at this historical checkpoint, open the pinned setup/runbook revision in your separate tool checkout and run it there.",
+    "java -version"
+  ],
+  "24": [
+    "Keep the original lab separate from the restore cluster. First read the documented CLI help and run its unit tests. Use the final runbook for the live checkpoint and compare steps, including the age recipient and restore context.",
+    "python3 infrastructure/disaster-recovery/dr.py --help"
+  ]
+}

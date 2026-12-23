@@ -1,0 +1,2303 @@
+{
+  "1": {
+    "commit": "102ce86a189525310482730d8400c0bda5079e9f",
+    "previous": null,
+    "files": [
+      {
+        "status": "A",
+        "path": ".gitignore"
+      },
+      {
+        "status": "A",
+        "path": "README.md"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/HELP.md"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/build.gradle"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/gradle/wrapper/gradle-wrapper.jar"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/gradle/wrapper/gradle-wrapper.properties"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/gradlew"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/gradlew.bat"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/settings.gradle"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/BridgeServiceApplication.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/HelloController.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/domain/TokenAmount.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/BridgeServiceApplicationTests.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/api/HelloControllerTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/domain/TokenAmountTest.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/build.gradle",
+        "code": "plugins {\n\tid 'java'\n\tid 'org.springframework.boot' version '4.1.2'\n\tid 'io.spring.dependency-management' version '1.1.7'\n}\n\ngroup = 'com.mm.wusd'\nversion = '0.0.1-SNAPSHOT'\n\njava {\n\ttoolchain {\n\t\tlanguageVersion = JavaLanguageVersion.of(25)\n\t}\n}\n\nrepositories {\n\tmavenCentral()\n}\n\ndependencies {\n\timplementation 'org.springframework.boot:spring-boot-starter-actuator'\n\timplementation 'org.springframework.boot:spring-boot-starter-validation'\n\timplementation 'org.springframework.boot:spring-boot-starter-webmvc'\n\ttestImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'\n\ttestImplementation 'org.springframework.boot:spring-boot-starter-validation-test'\n\ttestImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'\n\ttestRuntimeOnly 'org.junit.platform:junit-platform-launcher'\n}\n\ntasks.named('test') {\n\tuseJUnitPlatform()\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/settings.gradle",
+        "code": "rootProject.name = 'bridge-service'",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/BridgeServiceApplication.java",
+        "code": "package com.mm.wusd.bridge;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n@SpringBootApplication\npublic class BridgeServiceApplication {\n\n  public static void main(String[] args) {\n    SpringApplication.run(BridgeServiceApplication.class, args);\n  }\n\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/HelloController.java",
+        "code": "package com.mm.wusd.bridge.api;\n\nimport java.util.Map;\n\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.RequestMapping;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@RequestMapping()\npublic final class HelloController {\n\n  @GetMapping(\"/api/v1/hello\")\n  public Map<String, String> hello() {\n    return Map.of(\n        \"application\", \"wusd-bridge\",\n        \"message\", \"Hello from wUSD Bridge!\",\n        \"status\", \"RUNNING\");\n  }\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "2": {
+    "commit": "f451be6d807326f4343ef53fd1f4f1e8d09ff138",
+    "previous": "102ce86a189525310482730d8400c0bda5079e9f",
+    "files": [
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/DepositController.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/DepositRequest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/DepositResponse.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/application/DepositService.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/domain/Deposit.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/exception/ApiExceptionHandler.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/exception/DepositConflictException.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/exception/DepositNotFoundException.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/persistance/DepositRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/persistance/InmemoryDepositRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/api/DepositControllerTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/application/DepositServiceTest.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/DepositController.java",
+        "code": "package com.mm.wusd.bridge.api;\n\nimport org.springframework.http.HttpStatus;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.PathVariable;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestBody;\nimport org.springframework.web.bind.annotation.RequestMapping;\nimport org.springframework.web.bind.annotation.RestController;\n\nimport com.mm.wusd.bridge.application.DepositService;\nimport com.mm.wusd.bridge.exception.DepositConflictException;\n\nimport jakarta.validation.Valid;\n\n@RestController\n@RequestMapping(\"/api/v1/deposits\")\npublic class DepositController {\n\n  private final DepositService depositService;\n\n  public DepositController(DepositService depositService) {\n    this.depositService = depositService;\n  }\n\n  @PostMapping\n  public ResponseEntity<DepositResponse> create(@Valid @RequestBody DepositRequest request)\n      throws DepositConflictException {\n    DepositService.CreateResult result = depositService.create(request);\n    DepositResponse response = DepositResponse.from(result.deposit());\n    return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(response);\n  }\n\n  @GetMapping(\"/{depositId}\")\n  public DepositResponse get(@PathVariable String depositId) {\n    return DepositResponse.from(depositService.findById(depositId));\n  }\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/DepositRequest.java",
+        "code": "package com.mm.wusd.bridge.api;\n\nimport jakarta.validation.constraints.DecimalMin;\nimport jakarta.validation.constraints.Digits;\nimport jakarta.validation.constraints.NotBlank;\nimport jakarta.validation.constraints.NotNull;\nimport jakarta.validation.constraints.Pattern;\n\nimport java.math.BigDecimal;\n\npublic record DepositRequest(\n    @NotBlank String depositId,\n\n    @NotBlank String userId,\n\n    @NotBlank @Pattern(regexp = \"0x[a-fA-F0-9]{40}\") String walletAddress,\n\n    @NotNull @DecimalMin(\"0.000001\") @Digits(integer = 12, fraction = 6) BigDecimal amount,\n\n    @NotBlank @Pattern(regexp = \"USD\") String currency) {\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "3": {
+    "commit": "bb352db7bc97d0cdb871d54080e75c95987775d7",
+    "previous": "f451be6d807326f4343ef53fd1f4f1e8d09ff138",
+    "files": [
+      {
+        "status": "A",
+        "path": ".markdownlint.json"
+      },
+      {
+        "status": "M",
+        "path": "README.md"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/build.gradle"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/DepositController.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/application/DepositService.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/domain/Deposit.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/exception/ApiExceptionHandler.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/exception/DepositConflictException.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/exception/DepositNotFoundException.java"
+      },
+      {
+        "status": "D",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/persistance/DepositRepository.java"
+      },
+      {
+        "status": "D",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/persistance/InmemoryDepositRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/persistence/DepositRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/persistence/InMemoryDepositRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/persistence/JdbcDepositRepository.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V1__create_mint_operations.sql"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/BridgeServiceApplicationTests.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/application/DepositServiceTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/persistence/JdbcDepositRepositoryIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/docker/compose.yaml"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/DepositController.java",
+        "code": "package com.mm.wusd.bridge.api;\r\n\r\nimport org.springframework.http.HttpStatus;\r\nimport org.springframework.http.ResponseEntity;\r\nimport org.springframework.web.bind.annotation.GetMapping;\r\nimport org.springframework.web.bind.annotation.PathVariable;\r\nimport org.springframework.web.bind.annotation.PostMapping;\r\nimport org.springframework.web.bind.annotation.RequestBody;\r\nimport org.springframework.web.bind.annotation.RequestMapping;\r\nimport org.springframework.web.bind.annotation.RestController;\r\n\r\nimport com.mm.wusd.bridge.application.DepositService;\r\nimport com.mm.wusd.bridge.exception.DepositConflictException;\r\n\r\nimport jakarta.validation.Valid;\r\n\r\n@RestController\r\n@RequestMapping(\"/api/v1/deposits\")\r\npublic class DepositController {\r\n\r\n  private final DepositService depositService;\r\n\r\n  public DepositController(DepositService depositService) {\r\n    this.depositService = depositService;\r\n  }\r\n\r\n  @PostMapping\r\n  public ResponseEntity<DepositResponse> create(@Valid @RequestBody DepositRequest request) {\r\n    DepositService.CreateResult result = depositService.create(request);\r\n    DepositResponse response = DepositResponse.from(result.deposit());\r\n    return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(response);\r\n  }\r\n\r\n  @GetMapping(\"/{depositId}\")\r\n  public DepositResponse get(@PathVariable String depositId) {\r\n    return DepositResponse.from(depositService.findById(depositId));\r\n  }\r\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/application/DepositService.java",
+        "code": "package com.mm.wusd.bridge.application;\r\n\r\nimport java.util.Locale;\r\n\r\nimport org.springframework.stereotype.Service;\r\nimport com.mm.wusd.bridge.api.DepositRequest;\r\nimport com.mm.wusd.bridge.domain.Deposit;\r\nimport com.mm.wusd.bridge.domain.TokenAmount;\r\nimport com.mm.wusd.bridge.exception.DepositConflictException;\r\nimport com.mm.wusd.bridge.exception.DepositNotFoundException;\r\nimport com.mm.wusd.bridge.persistence.DepositRepository;\r\n\r\n@Service\r\npublic class DepositService {\r\n\r\n  private final DepositRepository depositRepository;\r\n\r\n  public DepositService(DepositRepository depositRepository) {\r\n    this.depositRepository = depositRepository;\r\n  }\r\n\r\n  public CreateResult create(DepositRequest request) {\r\n    Deposit deposit = new Deposit(request.depositId(), request.userId(),\r\n        request.walletAddress().toLowerCase(Locale.ROOT), TokenAmount.toBaseUnits(request.amount()), request.currency(),\r\n        \"RECEIVED\");\r\n\r\n    boolean created = depositRepository.insertIfAbsent(deposit);\r\n    if (created) {\r\n      return new CreateResult(deposit, created);\r\n    }\r\n\r\n    Deposit existing = depositRepository.findById(deposit.depositId())\r\n        .orElseThrow(() -> new IllegalStateException(\"Deposit disappeared after duplicate detection\"));\r\n    if (!existing.equals(deposit)) {\r\n      throw new DepositConflictException(deposit.depositId());\r\n    }\r\n\r\n    return new CreateResult(existing, false);\r\n  }\r\n\r\n  public Deposit findById(String depositId) {\r\n    return depositRepository.findById(depositId).orElseThrow(() -> new DepositNotFoundException(depositId));\r\n  }\r\n\r\n  public record CreateResult(Deposit deposit, Boolean created) {\r\n  }\r\n\r\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "4": {
+    "commit": "d326ce374ab6df94385f7bd019530c22261f7a99",
+    "previous": "bb352db7bc97d0cdb871d54080e75c95987775d7",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/DepositRequest.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/application/DepositService.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/domain/DepositFingerprint.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/persistence/DepositRepository.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/persistence/InMemoryDepositRepository.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/persistence/JdbcDepositRepository.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/db/migration/V1__create_mint_operations.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V2__add_deposit_fingerprint_and_version.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V3__protect_immutable_deposits.sql"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/application/DepositServiceTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/domain/DepositFingerprintTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/persistence/FinancialIdempotencyIntegrationTest.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/api/DepositRequest.java",
+        "code": "package com.mm.wusd.bridge.api;\r\n\r\nimport jakarta.validation.constraints.DecimalMin;\r\nimport jakarta.validation.constraints.Digits;\r\nimport jakarta.validation.constraints.NotBlank;\r\nimport jakarta.validation.constraints.NotNull;\r\nimport jakarta.validation.constraints.Pattern;\r\n\r\nimport java.math.BigDecimal;\r\n\r\npublic record DepositRequest(\r\n\r\n  @NotBlank\r\n  @Pattern(regexp = \"[A-Za-z0-9._:-]{1,128}\")\r\n  String depositId,\r\n\r\n  @NotBlank\r\n  @Pattern(regexp = \"[A-Za-z0-9._:-]{1,128}\")\r\n  String userId,\r\n\r\n  @NotBlank\r\n  @Pattern(regexp = \"0x[a-fA-F0-9]{40}\")\r\n  String walletAddress,\r\n\r\n  @NotNull\r\n  @DecimalMin(\"0.000001\")\r\n  @Digits(integer = 12, fraction = 6)\r\n  BigDecimal amount,\r\n\r\n  @NotBlank\r\n  @Pattern(regexp = \"USD\")\r\n  String currency\r\n\r\n) {\r\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/application/DepositService.java",
+        "code": "package com.mm.wusd.bridge.application;\r\n\r\nimport com.mm.wusd.bridge.api.DepositRequest;\r\nimport com.mm.wusd.bridge.domain.Deposit;\r\nimport com.mm.wusd.bridge.domain.DepositFingerprint;\r\nimport com.mm.wusd.bridge.domain.TokenAmount;\r\nimport com.mm.wusd.bridge.exception.DepositConflictException;\r\nimport com.mm.wusd.bridge.exception.DepositNotFoundException;\r\nimport com.mm.wusd.bridge.persistence.DepositRepository;\r\nimport org.springframework.stereotype.Service;\r\n\r\nimport java.util.Locale;\r\n\r\n@Service\r\npublic class DepositService {\r\n\r\n  private final DepositRepository depositRepository;\r\n\r\n  public DepositService(DepositRepository depositRepository) {\r\n    this.depositRepository = depositRepository;\r\n  }\r\n\r\n  public CreateResult create(DepositRequest request) {\r\n\r\n    Deposit deposit = new Deposit(request.depositId(), request.userId(), request.walletAddress().toLowerCase(Locale.ROOT), TokenAmount.toBaseUnits(request.amount()), request.currency(), \"RECEIVED\");\r\n    String incomingHash = DepositFingerprint.sha256(deposit);\r\n\r\n    boolean created = depositRepository.insertIfAbsent(deposit);\r\n    if (created) {\r\n      return new CreateResult(deposit, true);\r\n    }\r\n\r\n    String storedHash = depositRepository.findPayloadHashById(deposit.depositId()).orElseThrow(() -> new IllegalStateException(\"Deposit disappeared after duplicate detection\"));\r\n    if (!storedHash.equals(incomingHash)) {\r\n      throw new DepositConflictException(deposit.depositId());\r\n    }\r\n    Deposit existing = depositRepository.findById(deposit.depositId()).orElseThrow(() -> new IllegalStateException(\"Deposit disappeared after hash verification\"));\r\n\r\n    return new CreateResult(existing, false);\r\n  }\r\n\r\n  public Deposit findById(String depositId) {\r\n    return depositRepository.findById(depositId).orElseThrow(() -> new DepositNotFoundException(depositId));\r\n  }\r\n\r\n  public boolean advanceStatus(String depositId, String expectedStatus, String nextStatus) {\r\n    if (!isAllowedTransition(expectedStatus, nextStatus)) {\r\n      throw new IllegalArgumentException(\"Invalid transition: \" + expectedStatus + \" -> \" + nextStatus);\r\n    }\r\n\r\n    return depositRepository.advanceStatus(depositId, expectedStatus, nextStatus);\r\n  }\r\n\r\n  private boolean isAllowedTransition(String from, String to) {\r\n\r\n    return switch (from) {\r\n      case \"RECEIVED\" -> \"VALIDATED\".equals(to);\r\n      case \"VALIDATED\" -> \"MINTING\".equals(to);\r\n      case \"MINTING\" -> \"MINTED\".equals(to);\r\n      default -> false;\r\n    };\r\n  }\r\n\r\n  public record CreateResult(Deposit deposit, boolean created) {\r\n  }\r\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "5": {
+    "commit": "c3d06c13ac1753482dfb5e90976abe1796ac14de",
+    "previous": "d326ce374ab6df94385f7bd019530c22261f7a99",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/build.gradle"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/api/DepositControllerBoundaryTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/application/DepositServiceMockitoTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/domain/TokenAmountParameterizedTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/persistence/DepositConcurrencyTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/persistence/DepositDatabaseContractTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/persistence/DepositTransactionFailureTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/support/PostgresIntegrationTest.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/api/DepositControllerBoundaryTest.java",
+        "code": "\npackage com.mm.wusd.bridge.api;\n\nimport com.mm.wusd.bridge.application.DepositService;\nimport com.mm.wusd.bridge.domain.Deposit;\nimport com.mm.wusd.bridge.exception.DepositNotFoundException;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;\nimport org.springframework.test.context.bean.override.mockito.MockitoBean;\nimport org.springframework.http.MediaType;\nimport org.springframework.test.web.servlet.MockMvc;\n\nimport java.math.BigInteger;\n\nimport static org.mockito.Mockito.*;\nimport static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;\nimport static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;\n\n@WebMvcTest(DepositController.class)\nclass DepositControllerBoundaryTest {\n\n  @Autowired\n  private MockMvc mvc;\n\n  @MockitoBean\n  private DepositService service;\n\n  @Test\n  void getExistingDepositReturns200() throws Exception {\n\n    Deposit deposit = new Deposit(\n      \"DEP-1001\",\n      \"USER-42\",\n      \"0x1111111111111111111111111111111111111111\",\n      new BigInteger(\"250500000\"),\n      \"USD\",\n      \"VALIDATED\"\n    );\n\n    when(service.findById(\"DEP-1001\"))\n      .thenReturn(deposit);\n\n    mvc.perform(get(\"/api/v1/deposits/DEP-1001\"))\n      .andExpect(status().isOk())\n      .andExpect(jsonPath(\"$.status\")\n        .value(\"VALIDATED\"))\n      .andExpect(jsonPath(\"$.amountUnits\")\n        .value(250500000));\n  }\n\n  @Test\n  void missingDepositReturns404() throws Exception {\n\n    when(service.findById(\"UNKNOWN\"))\n      .thenThrow(\n        new DepositNotFoundException(\"UNKNOWN\")\n      );\n\n    mvc.perform(get(\"/api/v1/deposits/UNKNOWN\"))\n      .andExpect(status().isNotFound())\n      .andExpect(jsonPath(\"$.code\")\n        .value(\"DEPOSIT_NOT_FOUND\"));\n  }\n\n  @Test\n  void invalidWalletReturns400() throws Exception {\n\n    String json = \"\"\"\n            {\n              \"depositId\": \"DEP-2001\",\n              \"userId\": \"USER-42\",\n              \"walletAddress\": \"invalid-wallet\",\n              \"amount\": 250.50,\n              \"currency\": \"USD\"\n            }\n            \"\"\";\n\n    mvc.perform(\n        post(\"/api/v1/deposits\")\n          .contentType(MediaType.APPLICATION_JSON)\n          .content(json)\n      )\n      .andExpect(status().isBadRequest())\n      .andExpect(jsonPath(\"$.code\")\n        .value(\"INVALID_REQUEST\"));\n\n    verifyNoInteractions(service);\n  }\n\n  @Test\n  void missingAmountReturns400() throws Exception {\n\n    String json = \"\"\"\n            {\n              \"depositId\": \"DEP-2002\",\n              \"userId\": \"USER-42\",\n              \"walletAddress\":\n                \"0x1111111111111111111111111111111111111111\",",
+        "truncated": true
+      },
+      {
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/application/DepositServiceMockitoTest.java",
+        "code": "\npackage com.mm.wusd.bridge.application;\n\nimport com.mm.wusd.bridge.api.DepositRequest;\nimport com.mm.wusd.bridge.domain.Deposit;\nimport com.mm.wusd.bridge.domain.DepositFingerprint;\nimport com.mm.wusd.bridge.exception.DepositConflictException;\nimport com.mm.wusd.bridge.persistence.DepositRepository;\n\nimport org.junit.jupiter.api.BeforeEach;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.extension.ExtendWith;\n\nimport org.mockito.Mock;\nimport org.mockito.junit.jupiter.MockitoExtension;\n\nimport java.math.BigDecimal;\nimport java.util.Optional;\n\nimport static org.junit.jupiter.api.Assertions.*;\nimport static org.mockito.ArgumentMatchers.*;\nimport static org.mockito.Mockito.*;\n\n@ExtendWith(MockitoExtension.class)\nclass DepositServiceMockitoTest {\n\n  @Mock\n  private DepositRepository repository;\n\n  private DepositService service;\n\n  private DepositRequest request;\n\n  @BeforeEach\n  void setUp() {\n    service = new DepositService(repository);\n\n    request = new DepositRequest(\n      \"DEP-1001\",\n      \"USER-42\",\n      \"0x1111111111111111111111111111111111111111\",\n      new BigDecimal(\"250.50\"),\n      \"USD\"\n    );\n  }\n\n  @Test\n  void firstDepositIsInsertedExactlyOnce() {\n\n    when(repository.insertIfAbsent(any(Deposit.class)))\n      .thenReturn(true);\n\n    var result = service.create(request);\n\n    assertTrue(result.created());\n\n    verify(repository, times(1))\n      .insertIfAbsent(any(Deposit.class));\n\n    verify(repository, never())\n      .findPayloadHashById(anyString());\n\n    verifyNoMoreInteractions(repository);\n  }\n\n  @Test\n  void identicalRetryReturnsExistingDeposit() {\n\n    when(repository.insertIfAbsent(any(Deposit.class)))\n      .thenReturn(false);\n\n    Deposit existing = new Deposit(\n      request.depositId(),\n      request.userId(),\n      request.walletAddress(),\n      new java.math.BigInteger(\"250500000\"),\n      request.currency(),\n      \"MINTED\"\n    );\n\n    when(repository.findPayloadHashById(\"DEP-1001\"))\n      .thenReturn(Optional.of(\n        DepositFingerprint.sha256(existing)\n      ));\n\n    when(repository.findById(\"DEP-1001\"))\n      .thenReturn(Optional.of(existing));\n\n    var result = service.create(request);\n\n    assertFalse(result.created());\n    assertEquals(\"MINTED\", result.deposit().status());\n\n    verify(repository).insertIfAbsent(any(Deposit.class));\n    verify(repository).findPayloadHashById(\"DEP-1001\");\n    verify(repository).findById(\"DEP-1001\");\n    verifyNoMoreInteractions(repository);\n  }\n\n  @Test",
+        "truncated": true
+      }
+    ]
+  },
+  "6": {
+    "commit": "131bb63a16e349b2dbc43c06895e9f15dac7a3e2",
+    "previous": "c3d06c13ac1753482dfb5e90976abe1796ac14de",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/build.gradle"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/DemoDepositPublisherController.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/FiatDepositConsumer.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/FiatDepositProducer.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/FiatDepositedEvent.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/kafka/FiatDepositConsumerTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/resources/application.yml"
+      },
+      {
+        "status": "M",
+        "path": "infrastructure/docker/compose.yaml"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/DemoDepositPublisherController.java",
+        "code": "package com.mm.wusd.bridge.kafka;\n\nimport com.mm.wusd.bridge.api.DepositRequest;\n\nimport jakarta.validation.Valid;\n\nimport org.springframework.http.HttpStatus;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.annotation.*;\n\nimport java.util.concurrent.CompletableFuture;\n\n@RestController\n@RequestMapping(\"/api/v1/demo\")\npublic class DemoDepositPublisherController {\n\n  private final FiatDepositProducer producer;\n\n  public DemoDepositPublisherController(\n    FiatDepositProducer producer) {\n\n    this.producer = producer;\n  }\n\n  public record PublishResponse(\n    String depositId,\n    String status,\n    Integer partition,\n    Long offset\n  ) {}\n\n  @PostMapping(\"/fiat-deposits\")\n  public CompletableFuture<ResponseEntity<PublishResponse>>\n  publish(@Valid @RequestBody DepositRequest request) {\n\n    FiatDepositedEvent event =\n      FiatDepositedEvent.from(request);\n\n    return producer.publish(event)\n      .handle((result, failure) -> {\n\n        if (failure != null) {\n          return ResponseEntity\n            .status(HttpStatus.SERVICE_UNAVAILABLE)\n            .body(new PublishResponse(\n              request.depositId(),\n              \"KAFKA_PUBLICATION_FAILED\",\n              null,\n              null\n            ));\n        }\n\n        return ResponseEntity\n          .status(HttpStatus.ACCEPTED)\n          .body(new PublishResponse(\n            request.depositId(),\n            \"KAFKA_ACCEPTED\",\n            result.getRecordMetadata().partition(),\n            result.getRecordMetadata().offset()\n          ));\n      });\n  }\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/FiatDepositConsumer.java",
+        "code": "package com.mm.wusd.bridge.kafka;\n\nimport com.mm.wusd.bridge.api.DepositRequest;\nimport com.mm.wusd.bridge.application.DepositService;\n\nimport jakarta.validation.ConstraintViolation;\nimport jakarta.validation.Validator;\n\nimport org.apache.kafka.clients.consumer.ConsumerRecord;\nimport org.springframework.kafka.annotation.KafkaListener;\nimport org.springframework.kafka.support.Acknowledgment;\nimport org.springframework.stereotype.Component;\n\nimport tools.jackson.databind.json.JsonMapper;\n\nimport java.util.Set;\n\n@Component\npublic class FiatDepositConsumer {\n\n  private final DepositService depositService;\n  private final JsonMapper jsonMapper;\n  private final Validator validator;\n\n  public FiatDepositConsumer(\n    DepositService depositService,\n    JsonMapper jsonMapper,\n    Validator validator) {\n\n    this.depositService = depositService;\n    this.jsonMapper = jsonMapper;\n    this.validator = validator;\n  }\n\n  @KafkaListener(\n    topics = FiatDepositProducer.TOPIC,\n    groupId = \"wusd-bridge\"\n  )\n  public void consume(\n    ConsumerRecord<String, String> record,\n    Acknowledgment acknowledgment) {\n\n    FiatDepositedEvent event = jsonMapper.readValue(\n      record.value(),\n      FiatDepositedEvent.class\n    );\n\n    if (!\"FiatDeposited\".equals(event.eventType())) {\n      throw new IllegalArgumentException(\n        \"Unexpected event type\"\n      );\n    }\n\n    if (record.key() == null ||\n      !record.key().equals(event.depositId())) {\n\n      throw new IllegalArgumentException(\n        \"Kafka key does not match depositId\"\n      );\n    }\n\n    DepositRequest request = event.toDepositRequest();\n\n    Set<ConstraintViolation<DepositRequest>> violations =\n      validator.validate(request);\n\n    if (!violations.isEmpty()) {\n      throw new IllegalArgumentException(\n        \"Invalid FiatDeposited payload\"\n      );\n    }\n\n    var result = depositService.create(request);\n\n    System.out.printf(\n      \"Consumed deposit=%s partition=%d offset=%d created=%s%n\",\n      event.depositId(),\n      record.partition(),\n      record.offset(),\n      result.created()\n    );\n\n    acknowledgment.acknowledge();\n  }\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "7": {
+    "commit": "0a2176162f1e9057c29a931341e675d9ccb6c32f",
+    "previous": "131bb63a16e349b2dbc43c06895e9f15dac7a3e2",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/build.gradle"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/inbox/FiatDepositRecordProcessor.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/inbox/KafkaInboxRepository.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/FiatDepositConsumer.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/KafkaErrorHandlingConfig.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V4__create_kafka_inbox.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/inbox/KafkaCrashRecoveryIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/inbox/KafkaInboxIntegrationTest.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/kafka/FiatDepositConsumerTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/kafka/KafkaPipelineIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/transaction/HikariPoolSafetyTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/transaction/TransactionBehaviorIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/transaction/TransactionLabServices.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/resources/application.yml"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/inbox/FiatDepositRecordProcessor.java",
+        "code": "package com.mm.wusd.bridge.inbox;\n\nimport com.mm.wusd.bridge.api.DepositRequest;\nimport com.mm.wusd.bridge.application.DepositService;\nimport org.apache.kafka.clients.consumer.ConsumerRecord;\nimport org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\n\n@Service\npublic class FiatDepositRecordProcessor {\n  private final KafkaInboxRepository inbox;\n  private final DepositService depositService;\n\n  public FiatDepositRecordProcessor(KafkaInboxRepository inbox, DepositService depositService) {\n    this.inbox = inbox;\n    this.depositService = depositService;\n  }\n\n  @Transactional\n  public ProcessingResult process(\n    ConsumerRecord<String, String> record,\n    DepositRequest request\n  ) {\n    boolean newInboxResult = inbox.insertIfAbsent(record, request.depositId());\n\n    if (!newInboxResult) {\n      return new ProcessingResult(false, false);\n    }\n\n    DepositService.CreateResult result = depositService.create(request);\n    return new ProcessingResult(true, result.created());\n  }\n\n  public record ProcessingResult(\n    boolean newInboxRecord,\n    boolean newDeposit\n  ) {}\n\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/inbox/KafkaInboxRepository.java",
+        "code": "package com.mm.wusd.bridge.inbox;\n\nimport org.apache.kafka.clients.consumer.ConsumerRecord;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.stereotype.Repository;\n\nimport java.nio.charset.StandardCharsets;\nimport java.security.MessageDigest;\nimport java.security.NoSuchAlgorithmException;\nimport java.util.HexFormat;\n\n@Repository\npublic class KafkaInboxRepository {\n\n  private final JdbcTemplate jdbc;\n\n  public KafkaInboxRepository(JdbcTemplate jdbc) {\n    this.jdbc = jdbc;\n  }\n\n  public boolean insertIfAbsent(ConsumerRecord<String, String> record, String depositId) {\n\n    String sql = \"\"\"\n      INSERT INTO kafka_inbox (\n          topic_name,\n          partition_number,\n          record_offset,\n          record_key,\n          deposit_id,\n          payload_sha256\n      )\n      VALUES (?, ?, ?, ?, ?, ?)\n      ON CONFLICT (\n          topic_name,\n          partition_number,\n          record_offset\n      ) DO NOTHING\n      \"\"\";\n    int affected = jdbc.update(\n      sql,\n      record.topic(),\n      record.partition(),\n      record.offset(),\n      record.key(),\n      depositId,\n      sha256(record.value())\n    );\n    return affected == 1;\n  }\n\n  public long countByDepositId(String depositId) {\n    Long count = jdbc.queryForObject(\n      \"\"\"\n        SELECT COUNT(*)\n        FROM kafka_inbox\n        WHERE deposit_id = ?\n        \"\"\",\n      Long.class,\n      depositId\n    );\n\n    return count == null ? 0 : count;\n  }\n\n  public long countByRecord(\n    String topic,\n    int partition,\n    long offset) {\n\n    Long count = jdbc.queryForObject(\n      \"\"\"\n        SELECT COUNT(*)\n        FROM kafka_inbox\n        WHERE topic_name = ?\n          AND partition_number = ?\n          AND record_offset = ?\n        \"\"\",\n      Long.class,\n      topic,\n      partition,\n      offset\n    );\n\n    return count == null ? 0 : count;\n  }\n\n  private static String sha256(String value) {\n    try {\n      byte[] digest = MessageDigest\n        .getInstance(\"SHA-256\")\n        .digest(\n          value.getBytes(StandardCharsets.UTF_8)\n        );\n\n      return HexFormat.of().formatHex(digest);\n\n    } catch (NoSuchAlgorithmException e) {\n      throw new IllegalStateException(\n        \"SHA-256 unavailable\",\n        e",
+        "truncated": true
+      }
+    ]
+  },
+  "8": {
+    "commit": "2f199c98d8fcfcd77029084fa10b871f3aff0e78",
+    "previous": "0a2176162f1e9057c29a931341e675d9ccb6c32f",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/FiatDepositConsumer.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/transaction/HikariPoolSafetyTest.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/transaction/TransactionBehaviorIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/transaction/TransactionLabIntegrationTest.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/transaction/TransactionLabServices.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/FiatDepositConsumer.java",
+        "code": "package com.mm.wusd.bridge.kafka;\n\nimport com.mm.wusd.bridge.api.DepositRequest;\nimport com.mm.wusd.bridge.inbox.FiatDepositRecordProcessor;\nimport jakarta.validation.ConstraintViolation;\nimport jakarta.validation.Validator;\nimport org.apache.kafka.clients.consumer.ConsumerRecord;\nimport org.springframework.kafka.annotation.KafkaListener;\nimport org.springframework.kafka.support.Acknowledgment;\nimport org.springframework.stereotype.Component;\nimport tools.jackson.databind.json.JsonMapper;\n\nimport java.util.Set;\n\n@Component\npublic class FiatDepositConsumer {\n\n  private final FiatDepositRecordProcessor processor;\n  private final JsonMapper jsonMapper;\n  private final Validator validator;\n\n  public FiatDepositConsumer(FiatDepositRecordProcessor processor, JsonMapper jsonMapper,\n                             Validator validator) {\n    this.processor = processor;\n    this.jsonMapper = jsonMapper;\n    this.validator = validator;\n  }\n\n  // @KafkaListener(topics = FiatDepositProducer.TOPIC, groupId = \"wusd-bridge\")\n  @KafkaListener(topics = FiatDepositProducer.TOPIC)\n  public void consume(ConsumerRecord<String, String> record, Acknowledgment acknowledgment) {\n\n    FiatDepositedEvent event = jsonMapper.readValue(record.value(), FiatDepositedEvent.class);\n\n    if (!\"FiatDeposited\".equals(event.eventType())) {\n      throw new IllegalArgumentException(\"Unexpected Kafka event type\");\n    }\n\n    if (record.key() == null || !record.key().equals(event.depositId())) {\n      throw new IllegalArgumentException(\"Kafka key and depositId do not match\");\n    }\n\n    DepositRequest request = event.toDepositRequest();\n\n    Set<ConstraintViolation<DepositRequest>> violations = validator.validate(request);\n\n    if (!violations.isEmpty()) {\n      throw new IllegalArgumentException(\"Invalid FiatDeposited payload\");\n    }\n\n    var result = processor.process(record, request);\n\n    System.out.printf(\"Kafka processed deposit=%s partition=%d offset=%d inboxNew=%s \" +\n      \"depositNew=%s%n\", request.depositId(), record.partition(), record.offset(),\n      result.newInboxRecord(), result.newDeposit());\n\n    acknowledgment.acknowledge();\n  }\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/transaction/HikariPoolSafetyTest.java",
+        "code": "package com.mm.wusd.bridge.transaction;\n\nimport com.mm.wusd.bridge.support.PostgresIntegrationTest;\nimport com.zaxxer.hikari.HikariConfig;\nimport com.zaxxer.hikari.HikariDataSource;\nimport org.junit.jupiter.api.Test;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.jdbc.datasource.DataSourceTransactionManager;\nimport org.springframework.transaction.support.TransactionTemplate;\n\nimport java.util.concurrent.*;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass HikariPoolSafetyTest extends PostgresIntegrationTest {\n\n  private HikariDataSource createOneConnectionPool() {\n\n    HikariConfig config = new HikariConfig();\n\n    config.setJdbcUrl(POSTGRES.getJdbcUrl());\n    config.setUsername(POSTGRES.getUsername());\n    config.setPassword(POSTGRES.getPassword());\n\n    config.setPoolName(\"lesson8-one-connection-pool\");\n    config.setMaximumPoolSize(1);\n    config.setMinimumIdle(0);\n    config.setConnectionTimeout(1000);\n\n    return new HikariDataSource(config);\n  }\n\n  @Test\n  void externalCallInsideTransactionExhaustsPool() throws Exception {\n\n    try (HikariDataSource dataSource = createOneConnectionPool(); ExecutorService executor =\n      Executors.newFixedThreadPool(2)) {\n\n      JdbcTemplate labJdbc = new JdbcTemplate(dataSource);\n\n      TransactionTemplate transactions =\n        new TransactionTemplate(new DataSourceTransactionManager(dataSource));\n\n      CountDownLatch connectionHeld = new CountDownLatch(1);\n\n      CountDownLatch releaseExternalCall = new CountDownLatch(1);\n\n      Future<?> slowOperation = executor.submit(() -> {\n\n        transactions.executeWithoutResult(status -> {\n\n          // Ensure the database is accessed\n          // while the transaction is active.\n          labJdbc.queryForObject(\"SELECT 1\", Integer.class);\n\n          connectionHeld.countDown();\n\n          try {\n            // Simulates an RPC call blocked\n            // while the transaction remains open.\n            if (!releaseExternalCall.await(10, TimeUnit.SECONDS)) {\n              throw new IllegalStateException(\"Timed out waiting for release\");\n            }\n          } catch (InterruptedException ex) {\n            Thread.currentThread().interrupt();\n            throw new IllegalStateException(ex);\n          }\n        });\n      });\n\n      try {\n        assertTrue(connectionHeld.await(5, TimeUnit.SECONDS));\n\n        Future<Integer> competingQuery = executor.submit(() -> labJdbc.queryForObject(\"SELECT 1\",\n          Integer.class));\n\n        ExecutionException failure = assertThrows(ExecutionException.class,\n          () -> competingQuery.get(5, TimeUnit.SECONDS));\n\n        assertInstanceOf(org.springframework.dao.DataAccessException.class, failure.getCause());\n\n        System.out.println(\"Observed expected Hikari connection exhaustion: \" + failure.getCause().getMessage());\n\n      } finally {\n        releaseExternalCall.countDown();\n        slowOperation.get(15, TimeUnit.SECONDS);\n      }\n\n      // The connection is returned after\n      // the transaction finishes.\n      assertEquals(1, labJdbc.queryForObject(\"SELECT 1\", Integer.class));\n    }\n  }\n\n  @Test\n  void externalCallOutsideTransactionLeavesPoolAvailable() throws Exception {\n\n    try (HikariDataSource dataSource = createOneConnectionPool(); ExecutorService executor =\n      Executors.newFixedThreadPool(2)) {\n",
+        "truncated": true
+      }
+    ]
+  },
+  "9": {
+    "commit": "690957a7ebeda2831b959f49280654dc29c08391",
+    "previous": "2f199c98d8fcfcd77029084fa10b871f3aff0e78",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/inbox/FiatDepositRecordProcessor.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/outbox/DemoMintWorkHandler.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/outbox/MintOutboxRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/outbox/MintOutboxScheduler.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/outbox/MintOutboxWorker.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/outbox/MintWorkClaim.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V5__create_mint_outbox.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/outbox/MintOutboxIntegrationTest.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/inbox/FiatDepositRecordProcessor.java",
+        "code": "package com.mm.wusd.bridge.inbox;\n\nimport com.mm.wusd.bridge.api.DepositRequest;\nimport com.mm.wusd.bridge.application.DepositService;\nimport com.mm.wusd.bridge.outbox.MintOutboxRepository;\nimport org.apache.kafka.clients.consumer.ConsumerRecord;\nimport org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\n\n@Service\npublic class FiatDepositRecordProcessor {\n\n  private final KafkaInboxRepository inbox;\n  private final DepositService depositService;\n  private final MintOutboxRepository outbox;\n\n  public FiatDepositRecordProcessor(\n    KafkaInboxRepository inbox,\n    DepositService depositService,\n    MintOutboxRepository outbox\n  ) {\n\n    this.inbox = inbox;\n    this.depositService = depositService;\n    this.outbox = outbox;\n  }\n\n  @Transactional\n  public ProcessingResult process(ConsumerRecord<String, String> record, DepositRequest request) {\n\n    boolean newInboxRecord = inbox.insertIfAbsent(record, request.depositId());\n\n    if (!newInboxRecord) {\n      return new ProcessingResult(false, false);\n    }\n\n    DepositService.CreateResult result = depositService.create(request);\n\n    // Same transaction as inbox + deposit.\n    // Unique (deposit_id, event_type) prevents\n    // duplicate logical mint work.\n    outbox.enqueue(request.depositId());\n\n    return new ProcessingResult(true, result.created());\n  }\n\n  public record ProcessingResult(boolean newInboxRecord, boolean newDeposit) {\n  }\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/outbox/DemoMintWorkHandler.java",
+        "code": "package com.mm.wusd.bridge.outbox;\n\nimport org.springframework.stereotype.Component;\n\n@Component\npublic class DemoMintWorkHandler {\n\n  public void handle(MintWorkClaim claim) {\n\n    // Lesson 9 only: no Besu transaction sent.\n    System.out.printf(\n      \"DEMO mint-work handoff deposit=%s workId=%d token=%d worker=%s%n\",\n      claim.depositId(),\n      claim.id(),\n      claim.leaseToken(),\n      claim.claimedBy()\n    );\n  }\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "10": {
+    "commit": "56938bc375c91fa2a7f418e197a5b74a1577e7f1",
+    "previous": "690957a7ebeda2831b959f49280654dc29c08391",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/build.gradle"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/BesuProbeMain.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/BesuRpcClient.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/DemoTransactionSigner.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/PreparedTransaction.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/TransactionJournal.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/TransactionProbeService.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V6__create_besu_transaction_probe.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/BesuRpcClientTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/DemoTransactionSignerTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/TransactionJournalIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/TransactionProbeServiceTest.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/BesuProbeMain.java",
+        "code": "package com.mm.wusd.bridge.besu;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.context.ConfigurableApplicationContext;\nimport org.web3j.crypto.Credentials;\n\nimport java.math.BigInteger;\n\npublic final class BesuProbeMain {\n\n  private BesuProbeMain() {\n  }\n\n  public static void main(String[] args) {\n\n    // Fail closed unless explicitly enabled.\n    if (!\"true\".equalsIgnoreCase(\n      System.getenv(\"WUSD_ENABLE_TX_PROBE\"))) {\n\n      throw new IllegalStateException(\n        \"Set WUSD_ENABLE_TX_PROBE=true for this local-only experiment\"\n      );\n    }\n\n    String privateKey = System.getenv(\"WUSD_DEMO_PRIVATE_KEY\");\n\n    if (privateKey == null || privateKey.isBlank()) {\n      throw new IllegalStateException(\"Missing WUSD_DEMO_PRIVATE_KEY\");\n    }\n\n    try (ConfigurableApplicationContext context =\n           SpringApplication.run(\n             com.mm.wusd.bridge.BridgeServiceApplication.class,\n             \"--spring.kafka.listener.auto-startup=false\",\n             \"--wusd.outbox.worker.enabled=false\"\n           )) {\n\n      BesuRpcClient rpc = context.getBean(BesuRpcClient.class);\n      TransactionJournal journal = context.getBean(TransactionJournal.class);\n      TransactionProbeService probe = context.getBean(TransactionProbeService.class);\n\n      long chainId = rpc.chainId();\n\n      if (chainId != 1337L) {\n        throw new IllegalStateException(\"Wrong chain ID: \" + chainId);\n      }\n\n      String sender = Credentials.create(privateKey).getAddress();\n\n      String recipient = \"0x627306090abaB3A6e1400e9345bC60c78a8BEf57\";\n\n      if (rpc.balance(sender).signum() <= 0) {\n        throw new IllegalStateException(\"Demo sender is not funded on this chain\");\n      }\n\n      // FOR A SINGLE LOCAL TEST SENDER ONLY.\n      // Never use this as a three-pod nonce allocator.\n      BigInteger nonce = rpc.transactionCount(sender, \"pending\");\n\n      BigInteger gasPrice = rpc.gasPrice();\n\n      PreparedTransaction tx =\n        DemoTransactionSigner.prepareTransfer(\n          privateKey,\n          chainId,\n          nonce,\n          gasPrice,\n          recipient,\n          BigInteger.ONE\n        );\n\n      // Persist BEFORE broadcasting.\n      journal.saveSigned(tx);\n\n      System.out.println(\"Prepared transaction hash: \" + tx.transactionHash());\n      System.out.println(\"Sender nonce: \" + tx.nonce());\n\n      try {\n        probe.submit(tx);\n        System.out.println(\"RPC submission acknowledged\");\n\n      } catch (RuntimeException ex) {\n        System.out.println(\"Submission not confirmed: \" + ex.getMessage());\n      }\n\n      // One immediate check; may still be pending.\n      try {\n        String state = probe.reconcile(tx.transactionHash());\n        System.out.println(\"Reconciliation result: \" + state);\n\n      } catch (RuntimeException ex) {\n        System.out.println(\"Reconciliation needs retry: \" + ex.getMessage());\n      }\n    }\n  }\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/BesuRpcClient.java",
+        "code": "package com.mm.wusd.bridge.besu;\n\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.stereotype.Component;\nimport tools.jackson.databind.JsonNode;\nimport tools.jackson.databind.json.JsonMapper;\n\nimport java.io.IOException;\nimport java.math.BigInteger;\nimport java.net.URI;\nimport java.net.http.HttpClient;\nimport java.net.http.HttpRequest;\nimport java.net.http.HttpResponse;\nimport java.time.Duration;\nimport java.util.List;\nimport java.util.Map;\n\n@Component\npublic class BesuRpcClient {\n\n  private final URI endpoint;\n  private final JsonMapper mapper;\n  private final HttpClient http;\n\n  public BesuRpcClient(@Value(\"${wusd.besu.rpc-url:http://localhost:8545}\") String endpoint,\n                       JsonMapper mapper) {\n\n    this.endpoint = URI.create(endpoint);\n    this.mapper = mapper;\n\n    this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();\n  }\n\n  public JsonNode call(String method, List<?> params) {\n\n    try {\n      String body = mapper.writeValueAsString(\n        Map.of(\n          \"jsonrpc\", \"2.0\",\n          \"id\", 1,\n          \"method\", method,\n          \"params\", params\n        )\n      );\n\n      HttpRequest request =\n        HttpRequest.newBuilder(endpoint)\n          .timeout(Duration.ofSeconds(5))\n          .header( \"Content-Type\", \"application/json\")\n          .POST(HttpRequest.BodyPublishers.ofString(body))\n          .build();\n\n      HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());\n\n      if (response.statusCode() != 200) {\n        throw new RpcTransportException(\"Unexpected HTTP status \" + response.statusCode());\n      }\n\n      JsonNode document = mapper.readTree(response.body());\n\n      JsonNode error = document.get(\"error\");\n\n      if (error != null && !error.isNull()) {\n        throw new RpcResponseException(\"JSON-RPC error: \" + error);\n      }\n\n      JsonNode result = document.get(\"result\");\n\n      if (result == null) {\n        throw new RpcTransportException(\"JSON-RPC response has no result\");\n      }\n\n      return result;\n\n    } catch (IOException ex) {\n      throw new RpcTransportException(\"RPC transport outcome unknown\", ex);\n\n    } catch (InterruptedException ex) {\n      Thread.currentThread().interrupt();\n\n      throw new RpcTransportException(\"RPC interrupted; outcome unknown\", ex);\n    }\n  }\n\n  public long chainId() {\n    return hexQuantity(call(\"eth_chainId\", List.of()).asText()).longValueExact();\n  }\n\n  public BigInteger transactionCount(String address, String blockTag) {\n    return hexQuantity(call(\"eth_getTransactionCount\", List.of(address, blockTag)).asText());\n  }\n\n  public BigInteger gasPrice() {\n    return hexQuantity(call(\"eth_gasPrice\", List.of()).asText());\n  }\n\n  public BigInteger balance(String address) {\n    return hexQuantity(call(\"eth_getBalance\", List.of(address, \"latest\")).asText());\n  }\n",
+        "truncated": true
+      }
+    ]
+  },
+  "11": {
+    "commit": "1e9d8475e0acac29e9bc04c7c99134ed618ed343",
+    "previous": "56938bc375c91fa2a7f418e197a5b74a1577e7f1",
+    "files": [
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/nonce/AttemptBroadcaster.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/nonce/AttemptStateRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/nonce/DistributedNonceAllocator.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/nonce/DurableSigningService.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/nonce/NonceReconciler.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/nonce/NonceReservation.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/nonce/SignedAttempt.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V7__distributed_signer_nonces.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/nonce/DistributedNonceIntegrationTest.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/nonce/AttemptBroadcaster.java",
+        "code": "package com.mm.wusd.bridge.besu.nonce;\n\nimport com.mm.wusd.bridge.besu.BesuRpcClient;\nimport com.mm.wusd.bridge.outbox.MintWorkClaim;\nimport org.springframework.stereotype.Service;\n\n@Service\npublic class AttemptBroadcaster {\n\n  private final AttemptStateRepository states;\n  private final BesuRpcClient rpc;\n\n  public AttemptBroadcaster(AttemptStateRepository states, BesuRpcClient rpc) {\n    this.states = states;\n    this.rpc = rpc;\n  }\n\n  // Intentionally NOT @Transactional.\n  public String broadcast(MintWorkClaim claim, long attemptId) {\n    SignedAttempt attempt = states.prepareBroadcast(claim, attemptId);\n\n    try {\n      String returnedHash = rpc.sendRawTransaction(attempt.signedRawTx());\n\n      if (!attempt.transactionHash().equalsIgnoreCase(returnedHash)) {\n        throw new IllegalStateException(\"Besu returned an unexpected tx hash\");\n      }\n\n      states.markAccepted(attemptId);\n      return \"SUBMITTED\";\n    } catch (RuntimeException ex) {\n      // The durable state remains BROADCAST_UNKNOWN\n      // or SUBMITTED if acknowledgment was saved.\n      // Do not create another nonce or transaction.\n      return \"UNCERTAIN\";\n    }\n  }\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/nonce/AttemptStateRepository.java",
+        "code": "package com.mm.wusd.bridge.besu.nonce;\n\nimport com.mm.wusd.bridge.outbox.MintWorkClaim;\n\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.stereotype.Repository;\nimport org.springframework.transaction.annotation.Transactional;\n\nimport java.util.List;\n\n@Repository\npublic class AttemptStateRepository {\n\n  private final JdbcTemplate jdbc;\n\n  public AttemptStateRepository(JdbcTemplate jdbc) {\n    this.jdbc = jdbc;\n  }\n\n  @Transactional\n  public SignedAttempt prepareBroadcast(\n    MintWorkClaim claim,\n    long attemptId) {\n\n    List<Long> validClaim = jdbc.query(\n      \"\"\"\n      SELECT id\n      FROM mint_outbox\n      WHERE id = ?\n        AND status = 'CLAIMED'\n        AND claimed_by = ?\n        AND lease_token = ?\n        AND lease_expires_at > now()\n      FOR UPDATE\n      \"\"\",\n      (rs, row) -> rs.getLong(1),\n      claim.id(),\n      claim.claimedBy(),\n      claim.leaseToken()\n    );\n\n    if (validClaim.isEmpty()) {\n      throw new IllegalStateException(\n        \"Worker lost its outbox lease\"\n      );\n    }\n\n    List<SignedAttempt> attempts = jdbc.query(\n      \"\"\"\n      SELECT a.*\n      FROM signed_transaction_attempt a\n      JOIN signer_nonce_reservation r\n        ON r.id = a.reservation_id\n      WHERE a.id = ?\n        AND r.outbox_id = ?\n        AND r.status NOT IN (\n            'INCLUDED_SUCCESS',\n            'INCLUDED_REVERTED',\n            'RECONCILIATION_REQUIRED'\n        )\n      FOR UPDATE OF a\n      \"\"\",\n      (rs, row) -> mapAttempt(rs),\n      attemptId,\n      claim.id()\n    );\n\n    if (attempts.isEmpty()) {\n      throw new IllegalStateException(\n        \"Attempt unavailable or reservation terminal\"\n      );\n    }\n\n    SignedAttempt attempt = attempts.getFirst();\n\n    jdbc.update(\n      \"\"\"\n      UPDATE signed_transaction_attempt\n      SET status = 'BROADCAST_UNKNOWN'\n      WHERE id = ?\n        AND status IN (\n            'SIGNED',\n            'SUBMITTED',\n            'BROADCAST_UNKNOWN'\n        )\n      \"\"\",\n      attemptId\n    );\n\n    jdbc.update(\n      \"\"\"\n      UPDATE signer_nonce_reservation\n      SET status = 'BROADCAST_UNKNOWN',\n          updated_at = now()\n      WHERE id = ?\n        AND status IN (\n            'SIGNED',\n            'SUBMITTED',\n            'BROADCAST_UNKNOWN'\n        )",
+        "truncated": true
+      }
+    ]
+  },
+  "12": {
+    "commit": "aac690fc0ad6158a8fbef6f44e3df287f117114a",
+    "previous": "1e9d8475e0acac29e9bc04c7c99134ed618ed343",
+    "files": [
+      {
+        "status": "M",
+        "path": ".gitignore"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/build.gradle"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/ExpectedMint.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/MintIntentRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/MintReconciliationService.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/MintSettlementRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/VerifiedMint.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/WusdAbi.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/WusdMintEventDecoder.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/WusdMintSigningService.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/WusdMintVerifier.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V8__mint_intent_and_verification.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/LiveWusdMintIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/MintSettlementIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/WusdAbiTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/WusdMintEventDecoderTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/WusdMintVerifierTest.java"
+      },
+      {
+        "status": "A",
+        "path": "contracts/README.md"
+      },
+      {
+        "status": "A",
+        "path": "contracts/foundry.toml"
+      },
+      {
+        "status": "A",
+        "path": "contracts/src/Counter.sol"
+      },
+      {
+        "status": "A",
+        "path": "contracts/src/WUSD.sol"
+      },
+      {
+        "status": "A",
+        "path": "contracts/test/Counter.t.sol"
+      },
+      {
+        "status": "A",
+        "path": "contracts/test/WUSD.t.sol"
+      }
+    ],
+    "examples": [
+      {
+        "path": "contracts/src/WUSD.sol",
+        "code": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\nimport {AccessControl} from \"../lib/openzeppelin-contracts/contracts/access/AccessControl.sol\";\nimport {ERC20} from \"../lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol\";\n\ncontract WUSD is ERC20, AccessControl {\n    bytes32 public constant MINTER_ROLE = keccak256(\"MINTER_ROLE\");\n\n    struct MintRecord {\n        address recipient;\n        uint256 amount;\n        bool processed;\n    }\n\n    mapping(bytes32 => MintRecord) private _mintRecords;\n\n    error InvalidDepositKey();\n    error InvalidRecipient();\n    error InvalidAmount();\n    error DepositAlreadyMinted(bytes32 depositKey);\n\n    event MintSettled(bytes32 indexed depositKey, address indexed recipient, uint256 amount);\n\n    constructor(address administrator, address initialMinter) ERC20(\"Wrapped USD\", \"wUSD\") {\n        if (administrator == address(0)) {\n            revert InvalidRecipient();\n        }\n\n        if (initialMinter == address(0)) {\n            revert InvalidRecipient();\n        }\n\n        _grantRole(DEFAULT_ADMIN_ROLE, administrator);\n\n        _grantRole(MINTER_ROLE, initialMinter);\n    }\n\n    function decimals() public pure override returns (uint8) {\n        return 6;\n    }\n\n    function mintOnce(bytes32 depositKey, address recipient, uint256 amount) external onlyRole(MINTER_ROLE) {\n        if (depositKey == bytes32(0)) {\n            revert InvalidDepositKey();\n        }\n\n        if (recipient == address(0)) {\n            revert InvalidRecipient();\n        }\n\n        if (amount == 0) {\n            revert InvalidAmount();\n        }\n\n        if (_mintRecords[depositKey].processed) {\n            revert DepositAlreadyMinted(depositKey);\n        }\n\n        _mintRecords[depositKey] = MintRecord({recipient: recipient, amount: amount, processed: true});\n\n        _mint(recipient, amount);\n\n        emit MintSettled(depositKey, recipient, amount);\n    }\n\n    function mintRecord(bytes32 depositKey) external view returns (address recipient, uint256 amount, bool processed) {\n        MintRecord storage record = _mintRecords[depositKey];\n        return (record.recipient, record.amount, record.processed);\n    }\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/ExpectedMint.java",
+        "code": "package com.mm.wusd.bridge.besu;\n\nimport java.math.BigInteger;\n\npublic record ExpectedMint(\n  long outboxId,\n  long chainId,\n  String transactionHash,\n  String signer,\n  BigInteger nonce,\n  String contract,\n  String depositKey,\n  String recipient,\n  BigInteger amountUnits\n) {}",
+        "truncated": false
+      }
+    ]
+  },
+  "13": {
+    "commit": "689eaf2c91e19b6f54a7920050a67ca014b23fc8",
+    "previous": "aac690fc0ad6158a8fbef6f44e3df287f117114a",
+    "files": [
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/CoreBankingNoticeRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/CoreBankingNoticeScheduler.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/CoreBankingNoticeWorker.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/CoreBankingSettlementClient.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/FencedMintFinalizer.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/MintRecoveryOrchestrator.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/MintRecoveryWorker.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/SettlementNotice.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V9__core_banking_settlement_notices.sql"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/LiveWusdMintIntegrationTest.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/besu/MintSettlementIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/settlement/CoreBankingNoticeIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/settlement/CoreBankingSettlementClientTest.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/CoreBankingNoticeRepository.java",
+        "code": "package com.mm.wusd.bridge.settlement;\n\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.stereotype.Repository;\nimport org.springframework.transaction.annotation.Transactional;\n\nimport java.time.Duration;\nimport java.util.List;\n\n@Repository\npublic class CoreBankingNoticeRepository {\n\n  private final JdbcTemplate jdbc;\n\n  public CoreBankingNoticeRepository(JdbcTemplate jdbc) {\n    this.jdbc = jdbc;\n  }\n\n  @Transactional\n  public List<SettlementNotice> claim(\n    String workerId,\n    int batchSize,\n    Duration lease\n  ) {\n\n    if (workerId == null || workerId.isBlank()\n        || workerId.length() > 128\n        || batchSize < 1 || batchSize > 100\n        || lease == null\n        || lease.isNegative()\n        || lease.isZero()\n        || lease.getNano() != 0) {\n      throw new IllegalArgumentException(\n        \"Invalid notice claim arguments\"\n      );\n    }\n\n    return jdbc.query(\n      \"\"\"\n        WITH available AS (\n            SELECT id\n            FROM core_banking_settlement_notice\n            WHERE (\n                status = 'READY'\n                AND next_attempt_at <= now()\n            )\n            OR (\n                status = 'CLAIMED'\n                AND lease_expires_at <= now()\n            )\n            ORDER BY next_attempt_at, id\n            FOR UPDATE SKIP LOCKED\n            LIMIT ?\n        )\n        UPDATE core_banking_settlement_notice n\n        SET status = 'CLAIMED',\n            claimed_by = ?,\n            lease_token = n.lease_token + 1,\n            lease_expires_at =\n                now() + (? * INTERVAL '1 second'),\n            attempt_count = n.attempt_count + 1,\n            updated_at = now()\n        FROM available\n        WHERE n.id = available.id\n        RETURNING n.*\n        \"\"\",\n      (rs, row) -> new SettlementNotice(\n        rs.getLong(\"id\"),\n        rs.getString(\"deposit_id\"),\n        rs.getString(\"idempotency_key\"),\n        rs.getString(\"transaction_hash\"),\n        rs.getLong(\"chain_id\"),\n        rs.getString(\"contract_address\"),\n        rs.getString(\"deposit_key\"),\n        rs.getString(\"recipient\"),\n        rs.getBigDecimal(\"amount_units\")\n          .toBigIntegerExact(),\n        rs.getString(\"claimed_by\"),\n        rs.getLong(\"lease_token\")\n      ),\n      batchSize,\n      workerId,\n      lease.getSeconds()\n    );\n  }\n\n  public boolean markAcknowledged(SettlementNotice notice) {\n\n    return jdbc.update(\n      \"\"\"\n        UPDATE core_banking_settlement_notice\n        SET status = 'ACKED',\n            claimed_by = NULL,\n            lease_expires_at = NULL,\n            acknowledged_at = now(),\n            last_error = NULL,\n            updated_at = now()\n        WHERE id = ?\n          AND status = 'CLAIMED'\n          AND claimed_by = ?",
+        "truncated": true
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/CoreBankingNoticeScheduler.java",
+        "code": "package com.mm.wusd.bridge.settlement;\n\nimport org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.scheduling.annotation.EnableScheduling;\nimport org.springframework.scheduling.annotation.Scheduled;\n\n@Configuration(proxyBeanMethods = false)\n@EnableScheduling\n@ConditionalOnProperty(\n  prefix = \"wusd.core-banking.notifier\",\n  name = \"enabled\",\n  havingValue = \"true\"\n)\npublic class CoreBankingNoticeScheduler {\n\n  private final CoreBankingNoticeWorker worker;\n\n  public CoreBankingNoticeScheduler(\n    CoreBankingNoticeWorker worker\n  ) {\n    this.worker = worker;\n  }\n\n  @Scheduled(\n    fixedDelayString =\n      \"${wusd.core-banking.notifier.poll-ms:1000}\"\n  )\n  public void poll() {\n    worker.runOnce();\n  }\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "14": {
+    "commit": "f8f69268f7a3487e2b7a8ffcdfca5abe03a39972",
+    "previous": "689eaf2c91e19b6f54a7920050a67ca014b23fc8",
+    "files": [
+      {
+        "status": "A",
+        "path": ".env.example"
+      },
+      {
+        "status": "M",
+        "path": ".gitignore"
+      },
+      {
+        "status": "M",
+        "path": "README.md"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/BesuRpcClient.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/TransactionProbeService.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/WusdMintEventDecoder.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/WusdMintVerifier.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/nonce/NonceReconciler.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/BurnBlockIndexer.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/BurnChainVerifier.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/BurnEvent.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/BurnEventCodec.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/BurnJobScheduling.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/BurnRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/CoreBankingPayoutClient.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/PayoutRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/PayoutWorker.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/MintRecoveryOrchestrator.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/.sqlfluff"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V10__burn_index_and_payout.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/burn/BurnBlockIndexerTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/burn/BurnEventCodecTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/burn/BurnRepositoryIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/burn/CoreBankingPayoutClientTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/burn/LiveBurnIndexerIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/burn/PayoutRepositoryIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "contracts/script/Counter.s.sol"
+      },
+      {
+        "status": "M",
+        "path": "contracts/src/WUSD.sol"
+      },
+      {
+        "status": "A",
+        "path": "contracts/test/WUSDBurn.t.sol"
+      },
+      {
+        "status": "A",
+        "path": "docs/WSL_DEVELOPMENT.md"
+      },
+      {
+        "status": "A",
+        "path": "scripts/test-all.sh"
+      },
+      {
+        "status": "A",
+        "path": "scripts/wsl-doctor.sh"
+      },
+      {
+        "status": "A",
+        "path": "scripts/wsl-setup.sh"
+      },
+      {
+        "status": "A",
+        "path": "scripts/wusd-dev.sh"
+      },
+      {
+        "status": "A",
+        "path": "scripts/wusd-rpc.fish"
+      },
+      {
+        "status": "A",
+        "path": "scripts/wusd.fish"
+      }
+    ],
+    "examples": [
+      {
+        "path": "contracts/src/WUSD.sol",
+        "code": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\nimport {ERC20} from \"../lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol\";\nimport {AccessControl} from \"../lib/openzeppelin-contracts/contracts/access/AccessControl.sol\";\n\ncontract WUSD is ERC20, AccessControl {\n    bytes32 public constant MINTER_ROLE = keccak256(\"MINTER_ROLE\");\n\n    struct MintRecord {\n        address recipient;\n        uint256 amount;\n        bool processed;\n    }\n\n    struct BurnRecord {\n        address account;\n        bytes32 payoutReference;\n        uint256 amount;\n        bool processed;\n    }\n\n    mapping(bytes32 => MintRecord) private _mintRecords;\n\n    mapping(bytes32 => BurnRecord) private _burnRecords;\n\n    error InvalidAmount();\n\n    error InvalidDepositKey();\n    error InvalidRecipient();\n    error DepositAlreadyMinted(bytes32 depositKey);\n\n    error InvalidBurnId();\n    error InvalidPayoutReference();\n    error BurnAlreadyRequested(bytes32 burnId);\n\n    event MintSettled(bytes32 indexed depositKey, address indexed recipient, uint256 amount);\n\n    event BurnRequested(\n        bytes32 indexed burnId, address indexed account, bytes32 indexed payoutReference, uint256 amount\n    );\n\n    constructor(address administrator, address initialMinter) ERC20(\"Wrapped USD\", \"wUSD\") {\n        if (administrator == address(0)) {\n            revert InvalidRecipient();\n        }\n\n        if (initialMinter == address(0)) {\n            revert InvalidRecipient();\n        }\n\n        _grantRole(DEFAULT_ADMIN_ROLE, administrator);\n\n        _grantRole(MINTER_ROLE, initialMinter);\n    }\n\n    function decimals() public pure override returns (uint8) {\n        return 6;\n    }\n\n    function mintOnce(bytes32 depositKey, address recipient, uint256 amount) external onlyRole(MINTER_ROLE) {\n        if (depositKey == bytes32(0)) {\n            revert InvalidDepositKey();\n        }\n\n        if (recipient == address(0)) {\n            revert InvalidRecipient();\n        }\n\n        if (amount == 0) {\n            revert InvalidAmount();\n        }\n\n        if (_mintRecords[depositKey].processed) {\n            revert DepositAlreadyMinted(depositKey);\n        }\n\n        _mintRecords[depositKey] = MintRecord({recipient: recipient, amount: amount, processed: true});\n\n        _mint(recipient, amount);\n\n        emit MintSettled(depositKey, recipient, amount);\n    }\n\n    function mintRecord(bytes32 depositKey) external view returns (address recipient, uint256 amount, bool processed) {\n        MintRecord storage record = _mintRecords[depositKey];\n\n        return (record.recipient, record.amount, record.processed);\n    }\n\n    function requestBurn(bytes32 burnId, bytes32 payoutReference, uint256 amount) external {\n        if (burnId == bytes32(0)) {\n            revert InvalidBurnId();\n        }\n\n        if (payoutReference == bytes32(0)) {\n            revert InvalidPayoutReference();\n        }\n\n        if (amount == 0) {",
+        "truncated": true
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/BesuRpcClient.java",
+        "code": "package com.mm.wusd.bridge.besu;\n\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.stereotype.Component;\nimport tools.jackson.databind.JsonNode;\nimport tools.jackson.databind.json.JsonMapper;\n\nimport java.io.IOException;\nimport java.math.BigInteger;\nimport java.net.URI;\nimport java.net.http.HttpClient;\nimport java.net.http.HttpRequest;\nimport java.net.http.HttpResponse;\nimport java.time.Duration;\nimport java.util.List;\nimport java.util.Map;\n\n@Component\npublic class BesuRpcClient {\n\n  private final URI endpoint;\n  private final JsonMapper mapper;\n  private final HttpClient http;\n\n  public BesuRpcClient(@Value(\"${wusd.besu.rpc-url:http://localhost:8545}\") String endpoint,\n                       JsonMapper mapper) {\n\n    this.endpoint = URI.create(endpoint);\n    this.mapper = mapper;\n\n    this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();\n  }\n\n  public JsonNode call(String method, List<?> params) {\n\n    try {\n      String body = mapper.writeValueAsString(\n        Map.of(\n          \"jsonrpc\", \"2.0\",\n          \"id\", 1,\n          \"method\", method,\n          \"params\", params\n        )\n      );\n\n      HttpRequest request =\n        HttpRequest.newBuilder(endpoint)\n          .timeout(Duration.ofSeconds(5))\n          .header( \"Content-Type\", \"application/json\")\n          .POST(HttpRequest.BodyPublishers.ofString(body))\n          .build();\n\n      HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());\n\n      if (response.statusCode() != 200) {\n        throw new RpcTransportException(\"Unexpected HTTP status \" + response.statusCode());\n      }\n\n      JsonNode document = mapper.readTree(response.body());\n\n      JsonNode error = document.get(\"error\");\n\n      if (error != null && !error.isNull()) {\n        throw new RpcResponseException(\"JSON-RPC error: \" + error);\n      }\n\n      JsonNode result = document.get(\"result\");\n\n      if (result == null) {\n        throw new RpcTransportException(\"JSON-RPC response has no result\");\n      }\n\n      return result;\n\n    } catch (IOException ex) {\n      throw new RpcTransportException(\"RPC transport outcome unknown\", ex);\n\n    } catch (InterruptedException ex) {\n      Thread.currentThread().interrupt();\n\n      throw new RpcTransportException(\"RPC interrupted; outcome unknown\", ex);\n    }\n  }\n\n  public long chainId() {\n    return hexQuantity(call(\"eth_chainId\", List.of()).asString()).longValueExact();\n  }\n\n  public BigInteger transactionCount(String address, String blockTag) {\n    return hexQuantity(call(\"eth_getTransactionCount\", List.of(address, blockTag)).asString());\n  }\n\n  public BigInteger gasPrice() {\n    return hexQuantity(call(\"eth_gasPrice\", List.of()).asString());\n  }\n\n  public BigInteger balance(String address) {\n    return hexQuantity(call(\"eth_getBalance\", List.of(address, \"latest\")).asString());\n  }\n",
+        "truncated": true
+      }
+    ]
+  },
+  "15": {
+    "commit": "0b1798563ecc220cf4581ff497278b38c069994c",
+    "previous": "f8f69268f7a3487e2b7a8ffcdfca5abe03a39972",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/gradlew"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/reconciliation/ChainSupplyReader.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/reconciliation/ReconciliationCommand.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/reconciliation/ReconciliationEvaluator.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/reconciliation/ReconciliationModels.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/reconciliation/ReconciliationReportRepository.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/reconciliation/ReconciliationService.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/reconciliation/ReconciliationSnapshotRepository.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V11__reconciliation_reports.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/reconciliation/ChainSupplyReaderTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/reconciliation/ReconciliationEvaluatorTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/reconciliation/ReconciliationIntegrationTest.java"
+      },
+      {
+        "status": "M",
+        "path": "contracts/src/WUSD.sol"
+      }
+    ],
+    "examples": [
+      {
+        "path": "contracts/src/WUSD.sol",
+        "code": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\nimport {ERC20} from \"../lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol\";\nimport {AccessControl} from \"../lib/openzeppelin-contracts/contracts/access/AccessControl.sol\";\n\ncontract WUSD is ERC20, AccessControl {\n    bytes32 public constant MINTER_ROLE = keccak256(\"MINTER_ROLE\");\n\n    struct MintRecord {\n        address recipient;\n        uint256 amount;\n        bool processed;\n    }\n\n    struct BurnRecord {\n        address account;\n        bytes32 payoutReference;\n        uint256 amount;\n        bool processed;\n    }\n\n    mapping(bytes32 => MintRecord) private _mintRecords;\n\n    mapping(bytes32 => BurnRecord) private _burnRecords;\n\n    error InvalidAmount();\n\n    error InvalidDepositKey();\n    error InvalidRecipient();\n    error DepositAlreadyMinted(bytes32 depositKey);\n\n    error InvalidBurnId();\n    error InvalidPayoutReference();\n    error BurnAlreadyRequested(bytes32 burnId);\n\n    event MintSettled(bytes32 indexed depositKey, address indexed recipient, uint256 amount);\n\n    event BurnRequested(\n        bytes32 indexed burnId, address indexed account, bytes32 indexed payoutReference, uint256 amount\n    );\n\n    constructor(address administrator, address initialMinter) ERC20(\"Wrapped USD\", \"wUSD\") {\n        if (administrator == address(0)) {\n            revert InvalidRecipient();\n        }\n\n        if (initialMinter == address(0)) {\n            revert InvalidRecipient();\n        }\n\n        _grantRole(DEFAULT_ADMIN_ROLE, administrator);\n\n        _grantRole(MINTER_ROLE, initialMinter);\n    }\n\n    function decimals() public pure override returns (uint8) {\n        return 6;\n    }\n\n    function mintOnce(bytes32 depositKey, address recipient, uint256 amount) external onlyRole(MINTER_ROLE) {\n        if (depositKey == bytes32(0)) {\n            revert InvalidDepositKey();\n        }\n\n        if (recipient == address(0)) {\n            revert InvalidRecipient();\n        }\n\n        if (amount == 0) {\n            revert InvalidAmount();\n        }\n\n        if (_mintRecords[depositKey].processed) {\n            revert DepositAlreadyMinted(depositKey);\n        }\n\n        _mintRecords[depositKey] = MintRecord({recipient: recipient, amount: amount, processed: true});\n\n        _mint(recipient, amount);\n\n        emit MintSettled(depositKey, recipient, amount);\n    }\n\n    function mintRecord(bytes32 depositKey) external view returns (address recipient, uint256 amount, bool processed) {\n        MintRecord storage record = _mintRecords[depositKey];\n\n        return (record.recipient, record.amount, record.processed);\n    }\n\n    function requestBurn(bytes32 burnId, bytes32 payoutReference, uint256 amount) external {\n        if (burnId == bytes32(0)) {\n            revert InvalidBurnId();\n        }\n\n        if (payoutReference == bytes32(0)) {\n            revert InvalidPayoutReference();\n        }\n\n        if (amount == 0) {",
+        "truncated": true
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/reconciliation/ChainSupplyReader.java",
+        "code": "package com.mm.wusd.bridge.reconciliation;\n\nimport com.mm.wusd.bridge.besu.BesuRpcClient;\nimport org.springframework.stereotype.Service;\nimport org.web3j.crypto.Hash;\nimport tools.jackson.databind.JsonNode;\n\nimport java.math.BigInteger;\nimport java.util.List;\nimport java.util.Map;\n\nimport static com.mm.wusd.bridge.reconciliation.ReconciliationModels.ChainSnapshot;\nimport static com.mm.wusd.bridge.reconciliation.ReconciliationModels.Scope;\n\n@Service\npublic class ChainSupplyReader {\n\n  private final BesuRpcClient rpc;\n\n  public ChainSupplyReader(BesuRpcClient rpc) {\n    this.rpc = rpc;\n  }\n\n  public ChainSnapshot read(Scope scope, long checkpoint, String expectedHash) {\n\n    if (checkpoint < 0) {\n      throw new IllegalArgumentException(\"Checkpoint must not be negative\");\n    }\n\n    if (expectedHash == null || !expectedHash.matches(\"0[xX][0-9a-fA-F]{64}\")) {\n      throw new IllegalArgumentException(\"Missing trusted checkpoint hash\");\n    }\n\n    if (rpc.chainId() != scope.chainId()) {\n      throw new IllegalStateException(\"Connected to wrong Besu chain\");\n    }\n\n    String blockTag = \"0x\" + Long.toHexString(checkpoint);\n\n    JsonNode before = rpc.blockByNumber(blockTag);\n\n    if (before.isNull()) {\n      throw new IllegalStateException(\"Checkpoint block unavailable\");\n    }\n\n    String blockHash = before.path(\"hash\").asString();\n\n    requireSame(blockHash, expectedHash, \"Stored canonical checkpoint\");\n\n    String selector = Hash.sha3String(\"totalSupply()\").substring(0, 10);\n\n    JsonNode response = rpc.call(\n      \"eth_call\",\n      List.of(Map.of(\"to\", scope.contract(), \"data\", selector), blockTag)\n    );\n\n    String encoded = response.asString();\n\n    if (encoded == null || !encoded.matches(\"0[xX][0-9a-fA-F]{64}\")) {\n      throw new IllegalStateException(\"Invalid totalSupply response\");\n    }\n\n    BigInteger totalSupply = new BigInteger(encoded.substring(2), 16);\n\n    JsonNode after = rpc.blockByNumber(blockTag);\n\n    if (after.isNull()) {\n      throw new IllegalStateException(\"Checkpoint disappeared\");\n    }\n\n    requireSame(\n      after.path(\"hash\").asString(), blockHash,\n      \"Canonical block changed during read\"\n    );\n\n    return new ChainSnapshot(checkpoint, blockHash, totalSupply);\n  }\n\n  private static void requireSame(\n    String actual, String expected, String context) {\n\n    if (actual == null || !actual.equalsIgnoreCase(expected)) {\n\n      throw new IllegalStateException(context + \" mismatch\");\n    }\n  }\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "16": {
+    "commit": "db995b1aa19212f49a57cad60519f469063e7159",
+    "previous": "0b1798563ecc220cf4581ff497278b38c069994c",
+    "files": [
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/AuditJob.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/AuditLauncher.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/AuditModel.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/AuditStore.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/BesuCanonicalChainEvidence.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/CanonicalChainEvidence.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/CoreBankingLedgerEvidence.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/HttpCoreBankingLedgerEvidence.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/TransactionAuditor.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V12__independent_ledger_audit.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/audit/AuditPipelineIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/audit/AuditStoreBeanTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/audit/HttpCoreBankingLedgerEvidenceTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/audit/TransactionAuditorTest.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/AuditJob.java",
+        "code": "package com.mm.wusd.bridge.audit;\n\nimport java.math.BigInteger;\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.util.List;\nimport java.util.UUID;\n\nimport com.mm.wusd.bridge.audit.AuditModel.BankSnapshot;\nimport com.mm.wusd.bridge.audit.AuditModel.ChainSnapshot;\nimport com.mm.wusd.bridge.audit.AuditModel.Finding;\nimport com.mm.wusd.bridge.audit.AuditModel.Flow;\nimport com.mm.wusd.bridge.audit.AuditModel.Report;\nimport com.mm.wusd.bridge.audit.AuditModel.State;\n\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;\nimport org.springframework.stereotype.Service;\n\n@Service\n@ConditionalOnProperty(prefix = \"wusd.audit\", name = \"enabled\", havingValue = \"true\")\npublic final class AuditJob {\n\n  private final CoreBankingLedgerEvidence bankSource;\n  private final CanonicalChainEvidence chainSource;\n  private final TransactionAuditor auditor;\n  private final AuditStore store;\n\n  private final long chainId;\n  private final String contract;\n  private final Duration mintSla;\n  private final Duration burnSla;\n\n  public AuditJob(\n      CoreBankingLedgerEvidence bankSource,\n      CanonicalChainEvidence chainSource,\n      TransactionAuditor auditor,\n      AuditStore store,\n      @Value(\"${wusd.audit.chain-id}\") long chainId,\n      @Value(\"${wusd.audit.contract}\") String contract,\n      @Value(\"${wusd.audit.mint-sla-seconds:1800}\") long mintSla,\n      @Value(\"${wusd.audit.burn-sla-seconds:3600}\") long burnSla) {\n\n    if (chainId <= 0 || mintSla < 0 || burnSla < 0) {\n      throw new IllegalArgumentException(\n          \"Invalid audit configuration\");\n    }\n\n    this.bankSource = bankSource;\n    this.chainSource = chainSource;\n    this.auditor = auditor;\n    this.store = store;\n\n    this.chainId = chainId;\n    this.contract = AuditModel.hex(\n        contract, 40, \"contract\");\n\n    this.mintSla = Duration.ofSeconds(mintSla);\n    this.burnSla = Duration.ofSeconds(burnSla);\n  }\n\n  public Report runAt(Instant cutoff) {\n\n    UUID runId = UUID.randomUUID();\n\n    BankSnapshot bank;\n\n    try {\n      bank = bankSource.fetchSnapshot(cutoff);\n    } catch (RuntimeException failure) {\n      return blocked(\n          runId,\n          cutoff,\n          null,\n          null,\n          \"BANK_SOURCE_UNAVAILABLE\",\n          failure);\n    }\n\n    ChainSnapshot chain;\n\n    try {\n      chain = chainSource.fetchSnapshot(cutoff);\n    } catch (RuntimeException failure) {\n      return blocked(\n          runId,\n          cutoff,\n          bank,\n          null,\n          \"CHAIN_SOURCE_UNAVAILABLE\",\n          failure);\n    }\n\n    Report report;\n\n    try {\n      report = auditor.evaluate(\n          runId,\n          cutoff,\n          chainId,",
+        "truncated": true
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/AuditLauncher.java",
+        "code": "package com.mm.wusd.bridge.audit;\n\nimport java.time.Duration;\nimport java.time.Instant;\n\nimport com.mm.wusd.bridge.audit.AuditModel.Report;\n\nimport org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;\n\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.boot.ApplicationRunner;\nimport org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\n\n@Configuration\n@ConditionalOnProperty(prefix = \"wusd.audit\", name = { \"enabled\", \"run-once\" }, havingValue = \"true\")\npublic class AuditLauncher {\n\n  private static final Logger log = LoggerFactory.getLogger(AuditLauncher.class);\n\n  @Bean\n  ApplicationRunner runIndependentAudit(\n      AuditJob job,\n      @Value(\"${wusd.audit.as-of:}\") String asOf) {\n\n    return args -> {\n\n      Instant cutoff = asOf.isBlank()\n          ? Instant.now().minus(\n              Duration.ofMinutes(5))\n          : Instant.parse(asOf);\n\n      Report report = job.runAt(cutoff);\n\n      log.info(\n          \"Independent audit run={} state={} \"\n              + \"findings={} pending={} cutoff={}\",\n          report.runId(),\n          report.state(),\n          report.findings().size(),\n          report.pendingCount(),\n          cutoff);\n    };\n  }\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "17": {
+    "commit": "d07bd0bd232b7394ce6fc9162bdd32ec4dc6a5ac",
+    "previous": "290c2e6fddf525298f8057996b5c060003001a61",
+    "files": [
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/DisabledRemediationGateway.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentAuthentication.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentController.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentErrors.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentHashing.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentIdentity.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentModel.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentService.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentStore.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/RemediationExecutor.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/RemediationGateway.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/db/migration/V13__audit_incident_management.sql"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/audit/AuditPipelineIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/incident/IncidentAuthenticationConfigurationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/incident/IncidentHashingTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/incident/IncidentIntegrationTest.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/DisabledRemediationGateway.java",
+        "code": "package com.mm.wusd.bridge.incident;\n\nimport static com.mm.wusd.bridge.incident.IncidentModel.*;\n\nimport org.springframework.stereotype.Component;\n\n@Component\npublic class DisabledRemediationGateway\n    implements RemediationGateway {\n\n  @Override\n  public ExecutionReceipt execute(\n      Command command) {\n\n    if (command.action() == Action.NO_FINANCIAL_ACTION) {\n\n      return new ExecutionReceipt(\n          \"no-financial-action:\"\n              + command.commandId());\n    }\n\n    throw new IllegalStateException(\n        \"Financial remediation adapter \"\n            + \"has not been authorized\");\n  }\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentController.java",
+        "code": "package com.mm.wusd.bridge.incident;\n\nimport static com.mm.wusd.bridge.incident.IncidentModel.*;\n\nimport java.util.List;\nimport java.util.Map;\nimport java.util.UUID;\n\nimport org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;\nimport org.springframework.web.bind.annotation.*;\n\n@RestController\n@RequestMapping(\"/api/v1/incidents\")\n@ConditionalOnProperty(prefix = \"wusd.incident\", name = \"enabled\", havingValue = \"true\")\npublic class IncidentController {\n\n  private final IncidentAuthentication authentication;\n\n  private final IncidentService service;\n\n  private final IncidentStore store;\n\n  private final RemediationExecutor executor;\n\n  public IncidentController(\n      IncidentAuthentication authentication,\n      IncidentService service,\n      IncidentStore store,\n      RemediationExecutor executor) {\n\n    this.authentication = authentication;\n\n    this.service = service;\n\n    this.store = store;\n\n    this.executor = executor;\n  }\n\n  @PostMapping\n  public Incident open(\n      @RequestHeader(value = \"Authorization\", required = false) String authorization,\n\n      @RequestBody OpenRequest request) {\n\n    return service.open(\n        request.caseId(),\n        authentication.authenticate(\n            authorization));\n  }\n\n  @PostMapping(\"/{id}/investigate\")\n  public Incident investigate(\n      @PathVariable UUID id,\n\n      @RequestHeader(value = \"Authorization\", required = false) String authorization) {\n\n    return service.investigate(\n        id,\n        authentication.authenticate(\n            authorization));\n  }\n\n  @PostMapping(\"/{id}/evidence\")\n  public Map<String, UUID> evidence(\n      @PathVariable UUID id,\n\n      @RequestHeader(value = \"Authorization\", required = false) String authorization,\n\n      @RequestBody EvidenceRequest request) {\n\n    UUID evidenceId = service.addEvidence(\n        id,\n        request,\n        authentication.authenticate(\n            authorization));\n\n    return Map.of(\n        \"evidenceId\",\n        evidenceId);\n  }\n\n  @PostMapping(\"/{id}/proposals\")\n  public Proposal propose(\n      @PathVariable UUID id,\n\n      @RequestHeader(value = \"Authorization\", required = false) String authorization,\n\n      @RequestBody ProposalRequest request) {\n\n    return service.propose(\n        id,\n        request,\n        authentication.authenticate(\n            authorization));\n  }\n\n  @PostMapping(\"/{id}/decision\")\n  public Incident decide(\n      @PathVariable UUID id,",
+        "truncated": true
+      }
+    ]
+  },
+  "18": {
+    "commit": "ead863fdfcb5f24256ecac0bffc1052d0997fcee",
+    "previous": "d07bd0bd232b7394ce6fc9162bdd32ec4dc6a5ac",
+    "files": [
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/concurrency/AuditExecutionService.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/concurrency/BoundedExecutor.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/concurrency/ConcurrencyConfiguration.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/concurrency/Workload.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/concurrency/WorkloadExecutors.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/concurrency/WorkloadLimits.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/concurrency/BoundedExecutorTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/concurrency/ConnectionPoolConcurrencyTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/concurrency/JavaConcurrencyFundamentalsTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/concurrency/WorkloadIsolationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "scripts/java25/StructuredConcurrencyLab.java"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/concurrency/AuditExecutionService.java",
+        "code": "package com.mm.wusd.bridge.concurrency;\n\nimport java.time.Instant;\nimport java.util.Objects;\nimport java.util.Optional;\n\nimport java.util.concurrent.CompletableFuture;\n\nimport com.mm.wusd.bridge.audit.AuditJob;\nimport com.mm.wusd.bridge.audit.AuditModel.Report;\n\nimport org.springframework.boot.autoconfigure.condition.ConditionalOnBean;\nimport org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;\nimport org.springframework.stereotype.Service;\n\n@Service\n@ConditionalOnProperty(prefix = \"wusd.concurrency\", name = \"enabled\", havingValue = \"true\")\n@ConditionalOnBean(AuditJob.class)\npublic class AuditExecutionService {\n\n  private final AuditJob auditJob;\n\n  private final WorkloadExecutors executors;\n\n  public AuditExecutionService(\n      AuditJob auditJob,\n      WorkloadExecutors executors) {\n\n    this.auditJob = auditJob;\n\n    this.executors = executors;\n  }\n\n  public Optional<CompletableFuture<Report>> tryRunAt(\n      Instant cutoff) {\n\n    Objects.requireNonNull(cutoff);\n\n    return executors.trySubmit(\n        Workload.AUDIT,\n\n        () -> auditJob.runAt(cutoff));\n  }\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/concurrency/BoundedExecutor.java",
+        "code": "package com.mm.wusd.bridge.concurrency;\n\nimport java.time.Duration;\nimport java.util.Objects;\nimport java.util.Optional;\n\nimport java.util.concurrent.Callable;\nimport java.util.concurrent.CompletableFuture;\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.RejectedExecutionException;\nimport java.util.concurrent.Semaphore;\nimport java.util.concurrent.TimeUnit;\n\nimport java.util.concurrent.atomic.AtomicBoolean;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport java.util.concurrent.atomic.LongAdder;\n\npublic final class BoundedExecutor implements AutoCloseable {\n\n  private final ExecutorService executor;\n\n  private final Semaphore permits;\n\n  private final int capacity;\n\n  private final Duration shutdownTimeout;\n\n  private final AtomicBoolean accepting = new AtomicBoolean(true);\n\n  private final AtomicInteger inFlight = new AtomicInteger();\n\n  private final LongAdder accepted = new LongAdder();\n\n  private final LongAdder rejected = new LongAdder();\n\n  private final LongAdder completed = new LongAdder();\n\n  private final LongAdder failed = new LongAdder();\n\n  public BoundedExecutor(\n      String name,\n      int capacity,\n      Duration shutdownTimeout) {\n\n    Objects.requireNonNull(name);\n\n    Objects.requireNonNull(\n        shutdownTimeout);\n\n    if (capacity <= 0) {\n\n      throw new IllegalArgumentException(\n          \"Capacity must be positive\");\n    }\n\n    if (shutdownTimeout.isNegative()\n        || shutdownTimeout.isZero()) {\n\n      throw new IllegalArgumentException(\n          \"Invalid shutdown timeout\");\n    }\n\n    this.capacity = capacity;\n\n    this.shutdownTimeout = shutdownTimeout;\n\n    this.permits = new Semaphore(capacity);\n\n    this.executor = Executors.newThreadPerTaskExecutor(\n        Thread.ofVirtual()\n            .name(name + \"-\", 0)\n            .factory());\n  }\n\n  public <T> Optional<CompletableFuture<T>> trySubmit(\n      Callable<T> task) {\n\n    Objects.requireNonNull(task);\n\n    if (!accepting.get()) {\n\n      rejected.increment();\n\n      return Optional.empty();\n    }\n\n    if (!permits.tryAcquire()) {\n\n      rejected.increment();\n\n      return Optional.empty();\n    }\n\n    if (!accepting.get()) {\n\n      permits.release();\n\n      rejected.increment();\n",
+        "truncated": true
+      }
+    ]
+  },
+  "19": {
+    "commit": "f72ac8b5ab8e171f0ace9d640f96185cd632a7ee",
+    "previous": "ead863fdfcb5f24256ecac0bffc1052d0997fcee",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/build.gradle"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/Dependency.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/DependencyExecutor.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/DependencyFailure.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/DependencyPolicies.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/DurableWorkDispatcher.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/FailureClassifier.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/FailureKind.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/OperationDeadline.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/ResilienceConfiguration.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/ResilienceSettings.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/resilience/DependencyExecutorTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/resilience/DurableWorkDispatcherTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/resilience/FailureClassifierTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/resilience/NetworkFaultIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/resilience/TimeLimiterLabTest.java"
+      },
+      {
+        "status": "M",
+        "path": "infrastructure/docker/compose.yaml"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/Dependency.java",
+        "code": "package com.mm.wusd.bridge.resilience;\n\npublic enum Dependency {\n  BESU_READ,\n  BESU_BROADCAST,\n  BANK_AUDIT_READ,\n  BANK_PAYOUT,\n  BANK_SETTLEMENT_NOTICE\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/DependencyExecutor.java",
+        "code": "package com.mm.wusd.bridge.resilience;\n\nimport java.time.Duration;\nimport java.util.Objects;\nimport java.util.function.Function;\nimport java.util.function.Supplier;\n\nimport org.springframework.transaction.support.TransactionSynchronizationManager;\n\nimport io.github.resilience4j.bulkhead.Bulkhead;\nimport io.github.resilience4j.circuitbreaker.CircuitBreaker;\nimport io.github.resilience4j.ratelimiter.RateLimiter;\nimport io.github.resilience4j.retry.Retry;\n\npublic final class DependencyExecutor {\n\n  private final DependencyPolicies policies;\n\n  public DependencyExecutor(\n      DependencyPolicies policies) {\n\n    this.policies = Objects.requireNonNull(\n        policies);\n  }\n\n  public <T> T read(\n      Dependency dependency,\n      Duration budget,\n      Function<OperationDeadline, T> operation) {\n\n    requireReadDependency(dependency);\n\n    requireNoTransaction();\n\n    OperationDeadline deadline = OperationDeadline.after(budget);\n\n    Supplier<T> attempt = () -> {\n\n      deadline.requireRemaining();\n\n      return executeAttempt(\n          dependency,\n\n          () -> operation.apply(deadline));\n    };\n\n    Supplier<T> retried = Retry.decorateSupplier(\n        policies.policy(dependency)\n            .retry(),\n        attempt);\n\n    return retried.get();\n  }\n\n  public <T> T executeOnce(\n      Dependency dependency,\n      Duration budget,\n      Function<OperationDeadline, T> operation) {\n\n    requireNoTransaction();\n\n    OperationDeadline deadline = OperationDeadline.after(budget);\n\n    deadline.requireRemaining();\n\n    return executeAttempt(\n        dependency,\n\n        () -> operation.apply(deadline));\n  }\n\n  private <T> T executeAttempt(\n      Dependency dependency,\n      Supplier<T> operation) {\n\n    requireNoTransaction();\n\n    if (Thread.currentThread().isInterrupted()) {\n\n      throw new DependencyFailure(\n          FailureKind.INTERRUPTED,\n          \"Dependency call interrupted\");\n    }\n\n    var policy = policies.policy(dependency);\n\n    Supplier<T> protectedCall = CircuitBreaker.decorateSupplier(\n        policy.breaker(),\n        operation);\n\n    Supplier<T> bulkheaded = Bulkhead.decorateSupplier(\n        policy.bulkhead(),\n        protectedCall);\n\n    Supplier<T> rateLimited = RateLimiter.decorateSupplier(\n        policy.rateLimiter(),\n        bulkheaded);\n\n    return rateLimited.get();\n  }",
+        "truncated": true
+      }
+    ]
+  },
+  "20": {
+    "commit": "7db45760cf1069e9415d6a6a93be41fa3e6c0d93",
+    "previous": "f72ac8b5ab8e171f0ace9d640f96185cd632a7ee",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "performance/REPORT_TEMPLATE.md"
+      },
+      {
+        "status": "A",
+        "path": "performance/k6/deposits.js"
+      },
+      {
+        "status": "A",
+        "path": "performance/scripts/collect-metrics.fish"
+      },
+      {
+        "status": "A",
+        "path": "performance/scripts/rpc-probe.fish"
+      },
+      {
+        "status": "A",
+        "path": "performance/scripts/run-load.fish"
+      },
+      {
+        "status": "A",
+        "path": "performance/sql/database-health.sql"
+      },
+      {
+        "status": "A",
+        "path": "performance/sql/discover.sql"
+      },
+      {
+        "status": "A",
+        "path": "performance/sql/lock-contention.sql"
+      }
+    ],
+    "examples": []
+  },
+  "21": {
+    "commit": "32f7eb2348c94cadde826e4aaa02b23079b93b11",
+    "previous": "7db45760cf1069e9415d6a6a93be41fa3e6c0d93",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/BridgeServiceApplication.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/BesuRpcClient.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/CoreBankingPayoutClient.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/PayoutWorker.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/cluster/ClusterIngressGuard.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/cluster/ClusterWorkers.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/ResilientHttp.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/CoreBankingNoticeWorker.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/CoreBankingSettlementClient.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/MintRecoveryOrchestrator.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/application-kubernetes.yaml"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankMintNoticeController.java"
+      },
+      {
+        "status": "M",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankOutboxPublisher.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/application-kubernetes.yaml"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/db/migration/V2__mint_settlement_notices.sql"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/test/java/com/mm/wusd/bank/BankMintNoticeIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/kubernetes/00-namespace.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/kubernetes/10-dependencies.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/kubernetes/20-migration.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/kubernetes/30-applications.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/kubernetes/40-network-policies.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/kubernetes/50-audit.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/kubernetes/60-hpa.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/kubernetes/Dockerfile"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/kubernetes/postgres.template.yaml"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/BridgeServiceApplication.java",
+        "code": "package com.mm.wusd.bridge;\n\nimport java.time.Duration;\nimport java.time.Instant;\n\nimport com.mm.wusd.bridge.audit.AuditJob;\nimport com.mm.wusd.bridge.audit.AuditModel;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.WebApplicationType;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\nimport org.springframework.boot.builder.SpringApplicationBuilder;\nimport org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;\n\n@SpringBootApplication\npublic class BridgeServiceApplication {\n\n  private static final Logger LOG = LoggerFactory.getLogger(BridgeServiceApplication.class);\n\n  public static void main(String[] args) {\n    String mode = System.getenv().getOrDefault(\"WUSD_PROCESS_MODE\", \"service\");\n    switch (mode) {\n      case \"service\" -> SpringApplication.run(BridgeServiceApplication.class, args);\n      case \"migrate\" -> runMigration(args);\n      case \"audit\" -> System.exit(runAudit(args));\n      default -> throw new IllegalArgumentException(\"Unknown process mode: \" + mode);\n    }\n  }\n\n  private static void runMigration(String[] args) {\n    try (var context = new SpringApplicationBuilder(BridgeServiceApplication.class)\n        .web(WebApplicationType.NONE)\n        .run(args)) {\n      LOG.info(\"Bridge migration application completed\");\n    }\n  }\n\n  private static int runAudit(String[] args) {\n    try (var context = new SpringApplicationBuilder(BridgeServiceApplication.class)\n        .web(WebApplicationType.NONE)\n        .run(args)) {\n      String configuredCutoff = context\n          .getEnvironment()\n          .getProperty(\"wusd.audit.as-of\", \"\");\n      long lagSeconds = context\n          .getEnvironment()\n          .getProperty(\"wusd.audit.cutoff-lag-seconds\", Long.class, 300L);\n\n      Instant cutoff = configuredCutoff.isBlank()\n          ? Instant.now().minus(Duration.ofSeconds(lagSeconds))\n          : Instant.parse(configuredCutoff);\n\n      AuditModel.Report report = context.getBean(AuditJob.class).runAt(cutoff);\n\n      LOG.info(\"Independent audit run={} cutoff={} state={} findings={} pending={}\",\n          report.runId(), cutoff, report.state(), report.findings().size(), report.pendingCount());\n\n      return report.state() == AuditModel.State.PASS ? 0 : 2;\n    }\n  }\n}",
+        "truncated": false
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/BesuRpcClient.java",
+        "code": "package com.mm.wusd.bridge.besu;\n\nimport java.math.BigInteger;\nimport java.net.URI;\nimport java.net.http.HttpRequest;\nimport java.time.Duration;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Set;\n\nimport com.mm.wusd.bridge.resilience.Dependency;\nimport com.mm.wusd.bridge.resilience.DependencyExecutor;\nimport com.mm.wusd.bridge.resilience.ResilientHttp;\n\nimport org.springframework.beans.factory.ObjectProvider;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.stereotype.Component;\n\nimport tools.jackson.databind.JsonNode;\nimport tools.jackson.databind.json.JsonMapper;\n\n@Component\npublic class BesuRpcClient {\n\n  private static final Set<String> RETRYABLE_READS = Set.of(\n      \"eth_chainId\", \"eth_getTransactionCount\", \"eth_gasPrice\", \"eth_getBalance\", \"eth_getTransactionByHash\",\n      \"eth_getTransactionReceipt\", \"eth_getBlockByNumber\", \"eth_blockNumber\", \"eth_getLogs\", \"eth_call\", \"eth_getCode\");\n\n  private final URI endpoint;\n  private final JsonMapper mapper;\n  private final ResilientHttp http;\n\n  public BesuRpcClient(String endpoint, JsonMapper mapper) {\n    this(endpoint, mapper, new ResilientHttp(null, Duration.ofSeconds(2), Duration.ofSeconds(5)));\n  }\n\n  @Autowired\n  public BesuRpcClient(@Value(\"${wusd.besu.rpc-url:http://localhost:8545}\") String endpoint, JsonMapper mapper,\n      @Value(\"${wusd.resilience.timeouts.besu-connect-ms:2000}\") long connectMs,\n      @Value(\"${wusd.resilience.timeouts.besu-request-ms:7000}\") long requestMs,\n      ObjectProvider<DependencyExecutor> executor) {\n\n    this(endpoint, mapper,\n        new ResilientHttp(executor.getIfAvailable(), Duration.ofMillis(connectMs), Duration.ofMillis(requestMs)));\n  }\n\n  private BesuRpcClient(String endpoint, JsonMapper mapper, ResilientHttp http) {\n    this.endpoint = URI.create(endpoint);\n    this.mapper = mapper;\n    this.http = http;\n  }\n\n  public JsonNode call(String method, List<?> params) {\n    boolean broadcast = \"eth_sendRawTransaction\".equals(method);\n    boolean retryableRead = RETRYABLE_READS.contains(method);\n    Dependency dependency = broadcast ? Dependency.BESU_BROADCAST : Dependency.BESU_READ;\n\n    return http.execute(dependency, retryableRead, timeout -> performCall(method, params, timeout));\n  }\n\n  private JsonNode performCall(String method, List<?> params, Duration timeout) {\n    String body = mapper.writeValueAsString(Map.of(\"jsonrpc\", \"2.0\", \"id\", 1, \"method\", method, \"params\", params));\n\n    var request = HttpRequest.newBuilder(endpoint).timeout(timeout)\n        .header(\"Content-Type\", \"application/json\")\n        .POST(HttpRequest.BodyPublishers.ofString(body)).build();\n\n    java.net.http.HttpResponse<String> response;\n\n    try {\n      response = http.send(request);\n    } catch (IllegalStateException exception) {\n      throw new RpcTransportException(\"RPC transport outcome unknown\", exception);\n    }\n\n    if (response.statusCode() != 200) {\n      throw new RpcTransportException(\"Unexpected HTTP status \" + response.statusCode(),\n          ResilientHttp.unexpectedStatus(response.statusCode()));\n    }\n\n    JsonNode document = mapper.readTree(response.body());\n    JsonNode error = document.get(\"error\");\n\n    if (error != null && !error.isNull()) {\n      throw new RpcResponseException(\"JSON-RPC error: \" + error);\n    }\n\n    JsonNode result = document.get(\"result\");\n\n    if (result == null) {\n      throw new RpcTransportException(\"JSON-RPC response has no result\");\n    }\n\n    return result;\n  }\n\n  public long chainId() {\n    return hexQuantity(call(\"eth_chainId\", List.of()).asString()).longValueExact();\n  }",
+        "truncated": true
+      }
+    ]
+  },
+  "22": {
+    "commit": "26d08048f320a0eed3282f74d01edd0da6a80789",
+    "previous": "32f7eb2348c94cadde826e4aaa02b23079b93b11",
+    "files": [
+      {
+        "status": "M",
+        "path": ".gitignore"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/build.gradle"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/AuditJob.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/BesuRpcClient.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/burn/CoreBankingPayoutClient.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/concurrency/WorkloadExecutors.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/FiatDepositConsumer.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/KafkaErrorHandlingConfig.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/observability/ExecutorMetricsConfiguration.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/resilience/ResilientHttp.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/settlement/CoreBankingSettlementClient.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/telemetry/CgroupMetrics.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/telemetry/LedgerSampler.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/telemetry/SafeHttpTraceFilter.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/telemetry/TelemetryConfiguration.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/telemetry/Trace.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/application-observability.yaml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/observability/ledger.sql"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/telemetry/LedgerSamplerIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/telemetry/TracePropagationTest.java"
+      },
+      {
+        "status": "M",
+        "path": "core-banking-simulator/build.gradle"
+      },
+      {
+        "status": "M",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankOutboxPublisher.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/telemetry/CgroupMetrics.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/telemetry/LedgerSampler.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/telemetry/SafeHttpTraceFilter.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/telemetry/TelemetryConfiguration.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/telemetry/Trace.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/application-observability.yaml"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/observability/ledger.sql"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/Dockerfile"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/alertmanager.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/alerts.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/audit-patch.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/bank-patch.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/bridge-ledger-observer.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/bridge-patch.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/generate-dashboard.py"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/grafana-dashboard-provider.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/grafana-datasources.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/network-policies.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/otel-collector.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/prometheus.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/stack.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/observability/tempo.yaml"
+      },
+      {
+        "status": "A",
+        "path": "performance/scripts/collect-observability.fish"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/audit/AuditJob.java",
+        "code": "package com.mm.wusd.bridge.audit;\n\nimport java.math.BigInteger;\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.util.List;\nimport java.util.UUID;\n\nimport com.mm.wusd.bridge.audit.AuditModel.BankSnapshot;\nimport com.mm.wusd.bridge.audit.AuditModel.ChainSnapshot;\nimport com.mm.wusd.bridge.audit.AuditModel.Finding;\nimport com.mm.wusd.bridge.audit.AuditModel.Flow;\nimport com.mm.wusd.bridge.audit.AuditModel.Report;\nimport com.mm.wusd.bridge.audit.AuditModel.State;\n\nimport com.mm.wusd.telemetry.Trace;\nimport io.opentelemetry.api.trace.SpanKind;\n\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;\nimport org.springframework.stereotype.Service;\n\n@Service\n@ConditionalOnProperty(prefix = \"wusd.audit\", name = \"enabled\", havingValue = \"true\")\npublic final class AuditJob {\n\n  private final CoreBankingLedgerEvidence bankSource;\n  private final CanonicalChainEvidence chainSource;\n  private final TransactionAuditor auditor;\n  private final AuditStore store;\n\n  private final long chainId;\n  private final String contract;\n  private final Duration mintSla;\n  private final Duration burnSla;\n\n  public AuditJob(CoreBankingLedgerEvidence bankSource, CanonicalChainEvidence chainSource, TransactionAuditor auditor,\n      AuditStore store,\n      @Value(\"${wusd.audit.chain-id}\") long chainId,\n      @Value(\"${wusd.audit.contract}\") String contract,\n      @Value(\"${wusd.audit.mint-sla-seconds:1800}\") long mintSla,\n      @Value(\"${wusd.audit.burn-sla-seconds:3600}\") long burnSla) {\n\n    if (chainId <= 0 || mintSla < 0 || burnSla < 0) {\n      throw new IllegalArgumentException(\"Invalid audit configuration\");\n    }\n\n    this.bankSource = bankSource;\n    this.chainSource = chainSource;\n    this.auditor = auditor;\n    this.store = store;\n    this.chainId = chainId;\n    this.contract = AuditModel.hex(contract, 40, \"contract\");\n    this.mintSla = Duration.ofSeconds(mintSla);\n    this.burnSla = Duration.ofSeconds(burnSla);\n  }\n\n  public Report runAt(Instant cutoff) {\n    try (Trace trace = Trace.root(\"audit.independent.run\", SpanKind.INTERNAL)) {\n      try {\n        Report report = execute(cutoff);\n\n        trace.outcome(report.state());\n\n        if (report.state() == State.BLOCKED || report.state() == State.EXCEPTIONS) {\n          trace.failed();\n        }\n\n        return report;\n      } catch (RuntimeException | Error failure) {\n        trace.failed();\n        throw failure;\n      }\n    }\n  }\n\n  private Report execute(Instant cutoff) {\n    UUID runId = UUID.randomUUID();\n    BankSnapshot bank;\n\n    try {\n      bank = Trace.call(\"audit.bank.snapshot\", () -> bankSource.fetchSnapshot(cutoff));\n    } catch (RuntimeException failure) {\n      return blocked(runId, cutoff, null, null, \"BANK_SOURCE_UNAVAILABLE\", failure);\n    }\n\n    ChainSnapshot chain;\n\n    try {\n      chain = Trace.call(\"audit.chain.snapshot\", () -> chainSource.fetchSnapshot(cutoff));\n    } catch (RuntimeException failure) {\n      return blocked(runId, cutoff, bank, null, \"CHAIN_SOURCE_UNAVAILABLE\", failure);\n    }\n\n    Report report;\n\n    try {\n      report = Trace.call(\"audit.evaluate\",\n          () -> auditor.evaluate(runId, cutoff, chainId, contract, bank, chain, mintSla, burnSla));\n    } catch (RuntimeException failure) {",
+        "truncated": true
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/besu/BesuRpcClient.java",
+        "code": "package com.mm.wusd.bridge.besu;\n\nimport java.math.BigInteger;\nimport java.net.URI;\nimport java.net.http.HttpRequest;\nimport java.time.Duration;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Set;\n\nimport com.mm.wusd.bridge.resilience.Dependency;\nimport com.mm.wusd.bridge.resilience.DependencyExecutor;\nimport com.mm.wusd.bridge.resilience.ResilientHttp;\n\nimport io.micrometer.core.instrument.MeterRegistry;\n\nimport org.springframework.beans.factory.ObjectProvider;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.stereotype.Component;\n\nimport tools.jackson.databind.JsonNode;\nimport tools.jackson.databind.json.JsonMapper;\n\n@Component\npublic class BesuRpcClient {\n\n  private static final Set<String> RETRYABLE_READS = Set.of(\n      \"eth_chainId\",\n      \"eth_getTransactionCount\",\n      \"eth_gasPrice\",\n      \"eth_getBalance\",\n      \"eth_getTransactionByHash\",\n      \"eth_getTransactionReceipt\",\n      \"eth_getBlockByNumber\",\n      \"eth_blockNumber\",\n      \"eth_getLogs\",\n      \"eth_call\",\n      \"eth_getCode\");\n\n  private final URI endpoint;\n  private final JsonMapper mapper;\n  private final ResilientHttp http;\n\n  public BesuRpcClient(String endpoint, JsonMapper mapper) {\n    this(endpoint, mapper, new ResilientHttp(null, Duration.ofSeconds(2), Duration.ofSeconds(5)));\n  }\n\n  @Autowired\n  public BesuRpcClient(\n      @Value(\"${wusd.besu.rpc-url:http://localhost:8545}\") String endpoint,\n      JsonMapper mapper,\n      @Value(\"${wusd.resilience.timeouts.besu-connect-ms:2000}\") long connectMs,\n      @Value(\"${wusd.resilience.timeouts.besu-request-ms:7000}\") long requestMs,\n      ObjectProvider<DependencyExecutor> executor,\n      ObjectProvider<MeterRegistry> meters) {\n\n    this(endpoint, mapper, new ResilientHttp(executor.getIfAvailable(), Duration.ofMillis(connectMs),\n        Duration.ofMillis(requestMs), meters.getIfAvailable()));\n  }\n\n  private BesuRpcClient(String endpoint, JsonMapper mapper, ResilientHttp http) {\n    this.endpoint = URI.create(endpoint);\n    this.mapper = mapper;\n    this.http = http;\n  }\n\n  public JsonNode call(String method, List<?> params) {\n    boolean broadcast = \"eth_sendRawTransaction\".equals(method);\n    Dependency dependency = broadcast ? Dependency.BESU_BROADCAST : Dependency.BESU_READ;\n    return http.execute(dependency, RETRYABLE_READS.contains(method), timeout -> performCall(method, params, timeout));\n  }\n\n  private JsonNode performCall(String method, List<?> params, Duration timeout) {\n    String body = mapper.writeValueAsString(Map.of(\"jsonrpc\", \"2.0\", \"id\", 1, \"method\", method, \"params\", params));\n\n    var request = HttpRequest.newBuilder(endpoint).timeout(timeout).header(\"Content-Type\", \"application/json\")\n        .POST(HttpRequest.BodyPublishers.ofString(body)).build();\n\n    java.net.http.HttpResponse<String> response;\n\n    try {\n      response = http.send(request);\n    } catch (IllegalStateException failure) {\n      throw new RpcTransportException(\"RPC transport outcome unknown\", failure);\n    }\n\n    if (response.statusCode() != 200) {\n      throw new RpcTransportException(\"RPC returned unsuccessful HTTP status\",\n          ResilientHttp.unexpectedStatus(response.statusCode()));\n    }\n\n    JsonNode document = mapper.readTree(response.body());\n    JsonNode error = document.get(\"error\");\n\n    if (error != null && !error.isNull()) {\n      throw new RpcResponseException(\"Besu returned a JSON-RPC error\");\n    }\n\n    JsonNode result = document.get(\"result\");",
+        "truncated": true
+      }
+    ]
+  },
+  "23": {
+    "commit": "8f96b0fa75c3c56e74fa5ec14c867b1b5d427eb8",
+    "previous": "26d08048f320a0eed3282f74d01edd0da6a80789",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/build.gradle"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentAuthentication.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/incident/IncidentJwt.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/security/ApplicationBoundaryConfiguration.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/security/ManagementBoundaryConfiguration.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/META-INF/spring/org.springframework.boot.actuate.autoconfigure.web.ManagementContextConfiguration.imports"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/application-kafka-tls.yaml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/resources/application-security.yaml"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/incident/IncidentJwtTest.java"
+      },
+      {
+        "status": "M",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankAuthentication.java"
+      },
+      {
+        "status": "M",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankController.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/security/ApplicationBoundaryConfiguration.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/security/ManagementBoundaryConfiguration.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/META-INF/spring/org.springframework.boot.actuate.autoconfigure.web.ManagementContextConfiguration.imports"
+      },
+      {
+        "status": "M",
+        "path": "core-banking-simulator/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/application-kafka-tls.yaml"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/application-security.yaml"
+      },
+      {
+        "status": "M",
+        "path": "core-banking-simulator/src/test/java/com/mm/wusd/bank/BankIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/test/java/com/mm/wusd/bank/BankSecurityIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/apply-applications.py"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/bank-roles.sql"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/bridge-roles.sql"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/kafka-patch.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/management-network.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/otel-collector.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/prepare-kafka-tls.sh"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/prometheus.yaml"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/signer-rotation-check.sql"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/vault-audit-policy.hcl"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/vault-bridge-policy.hcl"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/security/ApplicationBoundaryConfiguration.java",
+        "code": "package com.mm.wusd.security;\n\nimport java.io.IOException;\nimport java.util.concurrent.Semaphore;\n\nimport jakarta.servlet.FilterChain;\nimport jakarta.servlet.ServletException;\nimport jakarta.servlet.http.HttpServletRequest;\nimport jakarta.servlet.http.HttpServletResponse;\n\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.boot.autoconfigure.AutoConfiguration;\nimport org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Profile;\nimport org.springframework.core.Ordered;\nimport org.springframework.core.annotation.Order;\nimport org.springframework.web.filter.OncePerRequestFilter;\n\n@AutoConfiguration\n@Profile(\"security\")\n@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)\npublic class ApplicationBoundaryConfiguration {\n\n  @Bean\n  ApplicationBoundary applicationBoundary(\n      @Value(\"${spring.application.name}\") String application,\n      @Value(\"${wusd.security.max-http-in-flight:32}\") int maxInFlight,\n      @Value(\"${wusd.security.http-requests-per-second:250}\") int requestsPerSecond,\n      @Value(\"${wusd.security.max-body-bytes:1048576}\") long maxBodyBytes) {\n\n    return new ApplicationBoundary(application, maxInFlight, requestsPerSecond, maxBodyBytes);\n  }\n\n  @Order(Ordered.HIGHEST_PRECEDENCE + 20)\n  static final class ApplicationBoundary extends OncePerRequestFilter {\n\n    private final boolean bank;\n    private final Semaphore concurrent;\n    private final int rate;\n    private final long maxBodyBytes;\n\n    private long windowStarted = System.nanoTime();\n    private int admitted;\n\n    ApplicationBoundary(String application, int maxInFlight, int rate, long maxBodyBytes) {\n\n      if (maxInFlight <= 0 || rate <= 0 || maxBodyBytes <= 0) {\n        throw new IllegalArgumentException(\"Invalid ingress capacity\");\n      }\n\n      bank = \"core-banking-simulator\".equals(application);\n\n      if (!bank && !\"wusd-bridge\".equals(application)) {\n        throw new IllegalArgumentException(\"Unknown application security boundary\");\n      }\n\n      concurrent = new Semaphore(maxInFlight);\n      this.rate = rate;\n      this.maxBodyBytes = maxBodyBytes;\n    }\n\n    private synchronized boolean admitRate() {\n\n      long now = System.nanoTime();\n\n      if (now - windowStarted >= 1_000_000_000L) {\n        windowStarted = now;\n        admitted = 0;\n      }\n\n      if (admitted >= rate) {\n        return false;\n      }\n\n      admitted++;\n\n      return true;\n    }\n\n    @Override\n    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)\n        throws ServletException, IOException {\n\n      String path = request.getServletPath();\n      String method = request.getMethod();\n\n      if (!allowed(method, path)) {\n        response.setStatus(HttpServletResponse.SC_FORBIDDEN);\n        return;\n      }\n\n      if (\"POST\".equals(method) || \"PUT\".equals(method)) {\n\n        long length = request.getContentLengthLong();\n\n        if (length < 0) {\n          response.setStatus(411);\n          return;\n        }",
+        "truncated": true
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/security/ManagementBoundaryConfiguration.java",
+        "code": "package com.mm.wusd.security;\n\nimport java.io.IOException;\nimport java.nio.charset.StandardCharsets;\nimport java.security.MessageDigest;\nimport java.util.Set;\n\nimport jakarta.servlet.FilterChain;\nimport jakarta.servlet.ServletException;\nimport jakarta.servlet.http.HttpServletRequest;\nimport jakarta.servlet.http.HttpServletResponse;\n\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.boot.actuate.autoconfigure.web.ManagementContextConfiguration;\nimport org.springframework.boot.actuate.autoconfigure.web.ManagementContextType;\nimport org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Profile;\nimport org.springframework.core.Ordered;\nimport org.springframework.core.annotation.Order;\nimport org.springframework.web.filter.OncePerRequestFilter;\n\n@ManagementContextConfiguration(value = ManagementContextType.CHILD, proxyBeanMethods = false)\n@Profile(\"security\")\n@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)\npublic class ManagementBoundaryConfiguration {\n\n  @Bean\n  ManagementBoundary managementBoundary(@Value(\"${wusd.security.metrics-token:}\") String token) {\n    return new ManagementBoundary(token);\n  }\n\n  @Order(Ordered.HIGHEST_PRECEDENCE + 10)\n  static final class ManagementBoundary extends OncePerRequestFilter {\n\n    private static final Set<String> HEALTH = Set.of(\n        \"/actuator/health\",\n        \"/actuator/health/liveness\",\n        \"/actuator/health/readiness\");\n\n    private final byte[] expected;\n\n    ManagementBoundary(String token) {\n\n      if (!token.matches(\"[0-9a-f]{64}\")) {\n        throw new IllegalArgumentException(\"A dedicated management credential is required\");\n      }\n\n      expected = (\"Bearer \" + token).getBytes(StandardCharsets.UTF_8);\n    }\n\n    @Override\n    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)\n        throws ServletException, IOException {\n\n      String path = request.getServletPath();\n\n      if (!\"GET\".equals(request.getMethod())) {\n        response.setStatus(403);\n        return;\n      }\n\n      if (HEALTH.contains(path)) {\n        response.setHeader(\"Cache-Control\", \"no-store\");\n        chain.doFilter(request, response);\n        return;\n      }\n\n      if (!path.equals(\"/actuator/prometheus\") && !path.equals(\"/actuator/metrics\")\n          && !path.startsWith(\"/actuator/metrics/\")) {\n        response.setStatus(403);\n        return;\n      }\n\n      String authorization = request.getHeader(\"Authorization\");\n\n      if (authorization == null || authorization.length() > 256\n          || !MessageDigest.isEqual(expected, authorization.getBytes(StandardCharsets.UTF_8))) {\n        response.setHeader(\"WWW-Authenticate\", \"Bearer\");\n        response.setStatus(401);\n        return;\n      }\n\n      response.setHeader(\"Cache-Control\", \"no-store\");\n      chain.doFilter(request, response);\n    }\n  }\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "24": {
+    "commit": "63ff739dbe1777f9f60af11bd8b3217e13e7705d",
+    "previous": "8f96b0fa75c3c56e74fa5ec14c867b1b5d427eb8",
+    "files": [
+      {
+        "status": "M",
+        "path": ".gitignore"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/recovery/FinancialRecoveryIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/test/java/com/mm/wusd/bank/BankRecoveryIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/disaster-recovery/bank-ready.sql"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/disaster-recovery/bridge-ready.sql"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/disaster-recovery/dr.py"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/disaster-recovery/test_dr.py"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/recovery/FinancialRecoveryIntegrationTest.java",
+        "code": "package com.mm.wusd.bridge.recovery;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertFalse;\nimport static org.junit.jupiter.api.Assertions.assertNotNull;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\nimport java.math.BigDecimal;\nimport java.math.BigInteger;\nimport java.nio.file.Path;\nimport java.time.Duration;\n\nimport org.apache.kafka.clients.consumer.ConsumerRecord;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.io.TempDir;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.context.SpringBootTest;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.jdbc.datasource.DataSourceTransactionManager;\nimport org.springframework.jdbc.datasource.DriverManagerDataSource;\nimport org.springframework.test.context.DynamicPropertyRegistry;\nimport org.springframework.test.context.DynamicPropertySource;\nimport org.springframework.transaction.support.TransactionTemplate;\nimport org.testcontainers.postgresql.PostgreSQLContainer;\nimport org.testcontainers.utility.MountableFile;\nimport org.web3j.crypto.Credentials;\nimport org.web3j.crypto.Keys;\n\nimport com.mm.wusd.bridge.api.DepositRequest;\nimport com.mm.wusd.bridge.application.DepositService;\nimport com.mm.wusd.bridge.besu.MintIntentRepository;\nimport com.mm.wusd.bridge.besu.WusdMintSigningService;\nimport com.mm.wusd.bridge.besu.nonce.AttemptStateRepository;\nimport com.mm.wusd.bridge.besu.nonce.DistributedNonceAllocator;\nimport com.mm.wusd.bridge.inbox.FiatDepositRecordProcessor;\nimport com.mm.wusd.bridge.inbox.KafkaInboxRepository;\nimport com.mm.wusd.bridge.outbox.MintOutboxRepository;\nimport com.mm.wusd.bridge.persistence.JdbcDepositRepository;\n\n@SpringBootTest(properties = {\n    \"spring.kafka.listener.auto-startup=false\",\n    \"spring.kafka.admin.auto-create=false\",\n    \"wusd.outbox.worker.enabled=false\",\n    \"wusd.audit.enabled=false\",\n    \"wusd.cluster.workers.enabled=false\"\n})\nclass FinancialRecoveryIntegrationTest {\n\n  private static final long CHAIN_ID = 1337L;\n  private static final String CONTRACT = \"0x2222222222222222222222222222222222222222\";\n  private static final String WALLET = \"0x1111111111111111111111111111111111111111\";\n\n  static final PostgreSQLContainer SOURCE = new PostgreSQLContainer(\"postgres:17\")\n      .withDatabaseName(\"wusd_dr_source\")\n      .withUsername(\"test\")\n      .withPassword(\"test\");\n\n  static {\n    SOURCE.start();\n  }\n\n  @DynamicPropertySource\n  static void properties(DynamicPropertyRegistry registry) {\n    registry.add(\"spring.datasource.url\", SOURCE::getJdbcUrl);\n    registry.add(\"spring.datasource.username\", SOURCE::getUsername);\n    registry.add(\"spring.datasource.password\", SOURCE::getPassword);\n  }\n\n  @Autowired\n  JdbcTemplate sourceJdbc;\n\n  @Autowired\n  FiatDepositRecordProcessor processor;\n\n  @Autowired\n  MintOutboxRepository outbox;\n\n  @Autowired\n  MintIntentRepository intents;\n\n  @Autowired\n  DistributedNonceAllocator allocator;\n\n  @Autowired\n  WusdMintSigningService signing;\n\n  @Autowired\n  AttemptStateRepository attemptStates;\n\n  @TempDir\n  Path temporaryDirectory;\n\n  @Test\n  void restoredDatabasePreservesKafkaIdentityNonceAndUncertainSignedTransaction() throws Exception {\n\n    String privateKey = Keys.createEcKeyPair().getPrivateKey().toString(16);\n\n    String signer = Credentials.create(privateKey).getAddress();\n",
+        "truncated": true
+      },
+      {
+        "path": "core-banking-simulator/src/test/java/com/mm/wusd/bank/BankRecoveryIntegrationTest.java",
+        "code": "package com.mm.wusd.bank;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertNotNull;\n\nimport java.math.BigDecimal;\nimport java.math.BigInteger;\nimport java.nio.file.Path;\n\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.io.TempDir;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.context.SpringBootTest;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.jdbc.datasource.DataSourceTransactionManager;\nimport org.springframework.jdbc.datasource.DriverManagerDataSource;\nimport org.springframework.test.context.DynamicPropertyRegistry;\nimport org.springframework.test.context.DynamicPropertySource;\nimport org.testcontainers.containers.GenericContainer;\nimport org.testcontainers.containers.wait.strategy.Wait;\nimport org.testcontainers.junit.jupiter.Container;\nimport org.testcontainers.junit.jupiter.Testcontainers;\nimport org.testcontainers.utility.MountableFile;\n\nimport com.mm.wusd.bank.BankModel.DepositRequest;\nimport com.mm.wusd.bank.BankModel.PayoutAuthorizationRequest;\nimport com.mm.wusd.bank.BankModel.PayoutRequest;\n\n@Testcontainers\n@SpringBootTest(properties = { \"bank.outbox.enabled=false\" })\nclass BankRecoveryIntegrationTest {\n\n  private static final long CHAIN_ID = 1337L;\n  private static final String CONTRACT = \"0x2222222222222222222222222222222222222222\";\n  private static final String WALLET = \"0x1111111111111111111111111111111111111111\";\n  private static final String BURN_ID = \"0x\" + \"33\".repeat(32);\n  private static final String REFERENCE = \"0x\" + \"44\".repeat(32);\n\n  @Container\n  static final GenericContainer<?> SOURCE = postgres(\"bank\");\n\n  @DynamicPropertySource\n  static void properties(DynamicPropertyRegistry registry) {\n    registry.add(\"spring.datasource.url\", () -> jdbcUrl(SOURCE, \"bank\"));\n    registry.add(\"spring.datasource.username\", () -> \"bank\");\n    registry.add(\"spring.datasource.password\", () -> \"test-password\");\n\n    registry.add(\"bank.deployment.chain-id\", () -> CHAIN_ID);\n    registry.add(\"bank.deployment.contract-address\", () -> CONTRACT);\n\n    registry.add(\"bank.security.audit-token\", () -> \"test-audit-token-01234567890123456789\");\n    registry.add(\"bank.security.operation-token\", () -> \"test-operation-token-01234567890123456789\");\n  }\n\n  @Autowired\n  BankLedgerService ledger;\n\n  @TempDir\n  Path temporaryDirectory;\n\n  @Test\n  void restoredBankReturnsOriginalDepositAndPayoutReceiptsWithoutDuplicateFinancialPosting() throws Exception {\n\n    DepositRequest deposit = new DepositRequest(\"DEP-BANK-DR-001\", \"USER-DR\", WALLET, new BigDecimal(\"250.50\"), \"USD\");\n\n    var originalDeposit = ledger.deposit(deposit);\n\n    BigInteger payoutAmount = new BigInteger(\"100000000\");\n\n    ledger.authorizePayout(new PayoutAuthorizationRequest(BURN_ID, REFERENCE, WALLET, payoutAmount));\n\n    String payoutId = \"wusd-burn:\" + CHAIN_ID + \":\" + CONTRACT + \":\" + BURN_ID;\n\n    PayoutRequest payout = new PayoutRequest(BURN_ID, REFERENCE, WALLET, payoutAmount);\n\n    var originalPayout = ledger.payout(payoutId, payoutId, payout);\n\n    assertEquals(\"SETTLED\", originalPayout.status());\n\n    var dump = SOURCE.execInContainer(\"pg_dump\", \"-U\", \"bank\", \"-d\", \"bank\", \"-Fc\", \"-f\", \"/tmp/bank.dump\");\n\n    assertEquals(0, dump.getExitCode(), \"Bank database dump failed\");\n\n    Path archive = temporaryDirectory.resolve(\"bank.dump\");\n\n    SOURCE.copyFileFromContainer(\"/tmp/bank.dump\", archive.toString());\n\n    try (GenericContainer<?> target = postgres(\"bank_restored\")) {\n\n      target.start();\n\n      target.copyFileToContainer(MountableFile.forHostPath(archive.toString()), \"/tmp/bank.dump\");\n\n      var restore = target.execInContainer(\"pg_restore\", \"--exit-on-error\", \"--single-transaction\", \"--no-owner\",\n          \"--no-privileges\",\n          \"-U\", \"bank\", \"-d\", \"bank_restored\", \"/tmp/bank.dump\");\n\n      assertEquals(0, restore.getExitCode(), \"Bank database restoration failed\");\n\n      var dataSource = new DriverManagerDataSource(jdbcUrl(target, \"bank_restored\"), \"bank\", \"test-password\");",
+        "truncated": true
+      }
+    ]
+  },
+  "16.1": {
+    "commit": "a7b9f4ba15157ac52a8c76a10b94dbfc015c8a62",
+    "previous": "db995b1aa19212f49a57cad60519f469063e7159",
+    "files": [
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/.dockerignore"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/Dockerfile"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/HELP.md"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/build.gradle"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/compose.bank.yml"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/gradle/wrapper/gradle-wrapper.jar"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/gradle/wrapper/gradle-wrapper.properties"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/gradlew"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/gradlew.bat"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/settings.gradle"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankApplication.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankAuthentication.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankController.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankErrors.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankEventKeys.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankLedgerService.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankModel.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankOutboxPublisher.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankSnapshotService.java"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/application.yml"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/db/migration/.sqlfluff"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/main/resources/db/migration/V1__create_bank_ledger.sql"
+      },
+      {
+        "status": "A",
+        "path": "core-banking-simulator/src/test/java/com/mm/wusd/bank/BankIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "scripts/audit-e2e.fish"
+      }
+    ],
+    "examples": [
+      {
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankApplication.java",
+        "code": "package com.mm.wusd.bank;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\nimport org.springframework.scheduling.annotation.EnableScheduling;\n\n@EnableScheduling\n@SpringBootApplication\npublic class BankApplication {\n\n  public static void main(String[] args) {\n    SpringApplication.run(BankApplication.class, args);\n  }\n}",
+        "truncated": false
+      },
+      {
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankController.java",
+        "code": "package com.mm.wusd.bank;\n\nimport static com.mm.wusd.bank.BankModel.*;\n\nimport java.time.Instant;\n\nimport org.springframework.http.HttpHeaders;\nimport org.springframework.http.HttpStatus;\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.PathVariable;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.PutMapping;\nimport org.springframework.web.bind.annotation.RequestBody;\nimport org.springframework.web.bind.annotation.RequestHeader;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseStatus;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class BankController {\n\n  private final BankAuthentication authentication;\n\n  private final BankLedgerService ledger;\n\n  private final BankSnapshotService snapshots;\n\n  public BankController(\n      BankAuthentication authentication,\n      BankLedgerService ledger,\n      BankSnapshotService snapshots) {\n    this.authentication = authentication;\n    this.ledger = ledger;\n    this.snapshots = snapshots;\n  }\n\n  @PostMapping(\"/api/v1/fiat-deposits\")\n  public DepositResponse deposit(\n      @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,\n\n      @RequestBody DepositRequest request) {\n\n    authentication.requireOperation(\n        authorization);\n\n    return ledger.deposit(request);\n  }\n\n  @PostMapping(\"/api/v1/payout-authorizations\")\n  @ResponseStatus(HttpStatus.NO_CONTENT)\n  public void authorize(\n      @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,\n\n      @RequestBody PayoutAuthorizationRequest request) {\n\n    authentication.requireOperation(\n        authorization);\n\n    ledger.authorizePayout(request);\n  }\n\n  @PutMapping(\"/api/v1/fiat-payouts/{payoutId}\")\n  public PayoutResponse payout(\n      @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,\n\n      @RequestHeader(\"Idempotency-Key\") String idempotencyKey,\n\n      @PathVariable String payoutId,\n\n      @RequestBody PayoutRequest request) {\n\n    authentication.requireOperation(\n        authorization);\n\n    return ledger.payout(\n        payoutId,\n        idempotencyKey,\n        request);\n  }\n\n  @GetMapping(\"/internal/v1/audit/ledger-snapshot\")\n  public SnapshotPage snapshot(\n      @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,\n\n      @RequestParam(\"asOf\") Instant asOf,\n\n      @RequestParam(value = \"cursor\", required = false) String cursor) {\n\n    authentication.requireAudit(\n        authorization);\n\n    return snapshots.snapshot(\n        asOf,\n        cursor);\n  }\n}",
+        "truncated": false
+      }
+    ]
+  },
+  "16.2": {
+    "commit": "290c2e6fddf525298f8057996b5c060003001a61",
+    "previous": "a7b9f4ba15157ac52a8c76a10b94dbfc015c8a62",
+    "files": [
+      {
+        "status": "M",
+        "path": "core-banking-simulator/build.gradle"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/build.gradle"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/gradle/wrapper/gradle-wrapper.jar"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/gradle/wrapper/gradle-wrapper.properties"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/gradlew"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/gradlew.bat"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/settings.gradle"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/java/com/mm/wusd/e2e/ApplicationProcess.java"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/java/com/mm/wusd/e2e/BankSystemIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/java/com/mm/wusd/e2e/Eventually.java"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/java/com/mm/wusd/e2e/FaultProxy.java"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/java/com/mm/wusd/e2e/InfrastructureEnvironment.java"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/java/com/mm/wusd/e2e/InfrastructureIntegrationTest.java"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/java/com/mm/wusd/e2e/RpcClient.java"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/java/com/mm/wusd/e2e/TestSettings.java"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/resources/application.yaml"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/resources/besu-genesis.json"
+      },
+      {
+        "status": "A",
+        "path": "full-system-tests/src/test/resources/logback-test.xml"
+      },
+      {
+        "status": "A",
+        "path": "scripts/inspect-integration-contracts.fish"
+      }
+    ],
+    "examples": [
+      {
+        "path": "full-system-tests/src/test/java/com/mm/wusd/e2e/ApplicationProcess.java",
+        "code": "package com.mm.wusd.e2e;\n\nimport java.io.IOException;\nimport java.net.URI;\nimport java.net.http.HttpClient;\nimport java.net.http.HttpRequest;\nimport java.net.http.HttpResponse;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.time.Duration;\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.concurrent.TimeUnit;\n\npublic class ApplicationProcess\n    implements AutoCloseable {\n\n  private final Process process;\n\n  private final Path logFile;\n\n  private ApplicationProcess(\n      Process process,\n      Path logFile) {\n\n    this.process = process;\n\n    this.logFile = logFile;\n  }\n\n  public static ApplicationProcess start(\n      Path jar,\n      Map<String, String> variables,\n      Path logFile,\n      String... arguments) {\n\n    if (!Files.isRegularFile(jar)) {\n\n      throw new IllegalArgumentException(\"Application JAR is missing: \" + jar);\n    }\n\n    try {\n\n      Files.createDirectories(logFile.toAbsolutePath().getParent());\n\n      String java = Path.of(\n          System.getProperty(\"java.home\"),\n          \"bin\",\n          \"java\")\n          .toString();\n\n      var command = new ArrayList<String>();\n\n      command.add(java);\n\n      command.add(\"-jar\");\n\n      command.add(\n          jar.toAbsolutePath().toString());\n\n      command.addAll(\n          List.of(arguments));\n\n      ProcessBuilder builder = new ProcessBuilder(command);\n\n      builder.environment()\n          .putAll(variables);\n\n      builder.redirectErrorStream(true);\n\n      builder.redirectOutput(\n          logFile.toFile());\n\n      return new ApplicationProcess(\n          builder.start(),\n          logFile);\n\n    } catch (IOException exception) {\n\n      throw new IllegalStateException(\n          \"Cannot start application\",\n          exception);\n    }\n  }\n\n  public void awaitHealthy(\n      String baseUrl,\n      Duration timeout) {\n\n    HttpClient client = HttpClient.newBuilder()\n        .connectTimeout(\n            Duration.ofSeconds(2))\n        .build();\n\n    Eventually.await(\n        \"application health: \" + baseUrl,\n        timeout,\n        () -> {\n",
+        "truncated": true
+      },
+      {
+        "path": "full-system-tests/src/test/java/com/mm/wusd/e2e/BankSystemIntegrationTest.java",
+        "code": "package com.mm.wusd.e2e;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\nimport java.math.BigDecimal;\n\nimport java.net.ServerSocket;\nimport java.net.URI;\n\nimport java.net.http.HttpClient;\nimport java.net.http.HttpRequest;\nimport java.net.http.HttpResponse;\n\nimport java.nio.file.Path;\n\nimport java.sql.DriverManager;\n\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.time.temporal.ChronoUnit;\n\nimport java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.UUID;\n\nimport org.apache.kafka.clients.admin.Admin;\nimport org.apache.kafka.clients.admin.AdminClientConfig;\nimport org.apache.kafka.clients.admin.NewTopic;\n\nimport org.junit.jupiter.api.AfterAll;\nimport org.junit.jupiter.api.BeforeAll;\nimport org.junit.jupiter.api.Tag;\nimport org.junit.jupiter.api.Test;\n\nimport tools.jackson.databind.JsonNode;\nimport tools.jackson.databind.json.JsonMapper;\n\n@Tag(\"full-system\")\nclass BankSystemIntegrationTest {\n\n  private static final String WALLET = \"0x1111111111111111111111111111111111111111\";\n\n  private static final String TEST_CONTRACT = \"0x2222222222222222222222222222222222222222\";\n\n  private static final String TOPIC = \"fiat.deposited.v1\";\n\n  private static final JsonMapper JSON = JsonMapper.builder().build();\n\n  private static final HttpClient HTTP = HttpClient.newHttpClient();\n\n  private static InfrastructureEnvironment environment;\n\n  private static ApplicationProcess bank;\n\n  private static String bankUrl;\n\n  @BeforeAll\n  static void start() throws Exception {\n\n    environment = new InfrastructureEnvironment();\n\n    environment.start();\n\n    createKafkaTopic();\n\n    int bankPort;\n\n    try (ServerSocket socket = new ServerSocket(0)) {\n\n      bankPort = socket.getLocalPort();\n    }\n\n    bankUrl = \"http://localhost:\" + bankPort;\n\n    Map<String, String> variables = new HashMap<>();\n\n    variables.put(\n        \"BANK_PORT\",\n        Integer.toString(bankPort));\n\n    variables.put(\n        \"BANK_DB_URL\",\n        environment.bankJdbcUrl());\n\n    variables.put(\n        \"BANK_DB_USER\",\n        environment.bankUsername());\n\n    variables.put(\n        \"BANK_DB_PASSWORD\",\n        environment.bankPassword());\n\n    variables.put(\n        \"BANK_KAFKA_BOOTSTRAP\",\n        environment.kafkaBootstrapServers());\n\n    variables.put(\n        \"BANK_AUDIT_TOKEN\",\n        environment.bankAuditToken());",
+        "truncated": true
+      }
+    ]
+  },
+  "finish": {
+    "commit": "040bdf893a478125fc4f23d774613ee525e6d803",
+    "previous": "63ff739dbe1777f9f60af11bd8b3217e13e7705d",
+    "files": [
+      {
+        "status": "M",
+        "path": "README.md"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/cluster/FinancialDeploymentPreflight.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/inbox/KafkaInboxRepository.java"
+      },
+      {
+        "status": "M",
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/kafka/KafkaErrorHandlingConfig.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/cluster/FinancialDeploymentPreflightTest.java"
+      },
+      {
+        "status": "A",
+        "path": "bridge-service/src/test/java/com/mm/wusd/bridge/inbox/KafkaInboxIdentityIntegrationTest.java"
+      },
+      {
+        "status": "M",
+        "path": "contracts/README.md"
+      },
+      {
+        "status": "M",
+        "path": "core-banking-simulator/src/main/java/com/mm/wusd/bank/BankOutboxPublisher.java"
+      },
+      {
+        "status": "A",
+        "path": "docs/COMMAND_RUNBOOK.md"
+      },
+      {
+        "status": "M",
+        "path": "docs/WSL_DEVELOPMENT.md"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/disaster-recovery/post-restore-evidence.sql"
+      },
+      {
+        "status": "A",
+        "path": "infrastructure/security/observer-roles.sql"
+      },
+      {
+        "status": "A",
+        "path": "scripts/run-local-e2e.sh"
+      }
+    ],
+    "examples": [
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/cluster/FinancialDeploymentPreflight.java",
+        "code": "package com.mm.wusd.bridge.cluster;\n\nimport java.math.BigDecimal;\nimport java.math.BigInteger;\nimport java.util.List;\nimport java.util.Locale;\n\nimport org.springframework.boot.ApplicationArguments;\nimport org.springframework.boot.ApplicationRunner;\nimport org.springframework.context.annotation.Profile;\nimport org.springframework.core.env.Environment;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.stereotype.Component;\nimport org.web3j.crypto.Hash;\nimport org.web3j.utils.Numeric;\n\nimport com.mm.wusd.bridge.besu.BesuRpcClient;\n\nimport tools.jackson.databind.json.JsonMapper;\n\n@Component\n@Profile(\"kubernetes\")\npublic class FinancialDeploymentPreflight implements ApplicationRunner {\n\n  private final Environment environment;\n  private final BesuRpcClient rpc;\n  private final JsonMapper mapper;\n  private final JdbcTemplate jdbc;\n\n  public FinancialDeploymentPreflight(Environment environment, BesuRpcClient rpc, JsonMapper mapper,\n      JdbcTemplate jdbc) {\n\n    this.environment = environment;\n    this.rpc = rpc;\n    this.mapper = mapper;\n    this.jdbc = jdbc;\n  }\n\n  @Override\n  public void run(ApplicationArguments args) {\n\n    boolean workers = environment.getProperty(\"wusd.cluster-workers.enabled\", Boolean.class, false);\n    boolean audit = environment.getProperty(\"wusd.audit.enabled\", Boolean.class, false);\n\n    if (!workers && !audit) {\n      return;\n    }\n\n    String genesis = environment.getProperty(\"WUSD_EXPECTED_GENESIS_HASH\", \"\");\n    String codeHash = environment.getProperty(\"WUSD_EXPECTED_RUNTIME_CODE_HASH\", \"\");\n    String deploymentHash = environment.getProperty(\"WUSD_EXPECTED_DEPLOYMENT_BLOCK_HASH\", \"\");\n\n    long deploymentBlock = environment.getProperty(\"WUSD_EXPECTED_DEPLOYMENT_BLOCK\", Long.class, -1L);\n\n    if (workers) {\n\n      long chainId = environment.getRequiredProperty(\"wusd.mint.chain-id\", Long.class);\n\n      String contract = environment.getRequiredProperty(\"wusd.mint.contract-address\").toLowerCase(Locale.ROOT);\n      String signer = environment.getRequiredProperty(\"wusd.mint.signer-address\").toLowerCase(Locale.ROOT);\n\n      verifyIdentity(rpc, chainId, contract, genesis, deploymentBlock, deploymentHash, codeHash);\n\n      verifyWorkerState(chainId, contract, signer, deploymentBlock);\n    }\n\n    if (audit) {\n\n      long chainId = environment.getRequiredProperty(\"wusd.audit.chain-id\", Long.class);\n\n      String contract = environment.getRequiredProperty(\"wusd.audit.contract\").toLowerCase(Locale.ROOT);\n\n      long auditDeploymentBlock = environment.getRequiredProperty(\"wusd.audit.deployment-block\", Long.class);\n\n      require(auditDeploymentBlock == deploymentBlock, \"Audit deployment block differs from trusted deployment\");\n\n      String auditUrl = environment.getRequiredProperty(\"wusd.audit.besu-rpc-url\");\n\n      BesuRpcClient independentRpc = new BesuRpcClient(auditUrl, mapper);\n\n      verifyIdentity(independentRpc, chainId, contract, genesis, deploymentBlock, deploymentHash, codeHash);\n    }\n  }\n\n  static void verifyIdentity(BesuRpcClient rpc, long chainId, String contract, String genesis, long deploymentBlock,\n      String deploymentHash, String codeHash) {\n\n    require(chainId > 0, \"Invalid chain ID\");\n    requireAddress(contract, \"Invalid contract identity\");\n    requireHash(genesis, \"Trusted genesis hash required\");\n    requireHash(deploymentHash, \"Trusted deployment block hash required\");\n    requireHash(codeHash, \"Trusted contract runtime code hash required\");\n    require(deploymentBlock >= 0, \"Trusted deployment block required\");\n\n    require(rpc.chainId() == chainId, \"Unexpected blockchain chain ID\");\n\n    var genesisBlock = rpc.blockByNumber(\"0x0\");\n\n    require(genesisBlock != null && !genesisBlock.isNull(), \"Genesis evidence unavailable\");\n",
+        "truncated": true
+      },
+      {
+        "path": "bridge-service/src/main/java/com/mm/wusd/bridge/inbox/KafkaInboxRepository.java",
+        "code": "package com.mm.wusd.bridge.inbox;\n\nimport java.nio.charset.StandardCharsets;\nimport java.security.MessageDigest;\nimport java.security.NoSuchAlgorithmException;\nimport java.util.HexFormat;\nimport java.util.Objects;\n\nimport org.apache.kafka.clients.consumer.ConsumerRecord;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.stereotype.Repository;\n\n@Repository\npublic class KafkaInboxRepository {\n\n  private final JdbcTemplate jdbc;\n\n  public KafkaInboxRepository(JdbcTemplate jdbc) {\n    this.jdbc = jdbc;\n  }\n\n  public boolean insertIfAbsent(ConsumerRecord<String, String> record, String depositId) {\n\n    Objects.requireNonNull(record);\n    Objects.requireNonNull(depositId);\n    Objects.requireNonNull(record.key());\n    Objects.requireNonNull(record.value());\n\n    String payloadHash = sha256(record.value());\n\n    int affected = jdbc.update(\"\"\"\n        INSERT INTO kafka_inbox (\n            topic_name, partition_number, record_offset, record_key, deposit_id, payload_sha256\n        )\n        VALUES (?, ?, ?, ?, ?, ?)\n        ON CONFLICT (topic_name, partition_number, record_offset) DO NOTHING\n        \"\"\", record.topic(), record.partition(), record.offset(), record.key(), depositId, payloadHash);\n\n    if (affected == 1) {\n      return true;\n    }\n\n    var existing = jdbc.query(\"\"\"\n        SELECT record_key, deposit_id, payload_sha256\n        FROM kafka_inbox\n        WHERE topic_name = ?\n          AND partition_number = ?\n          AND record_offset = ?\n        \"\"\",\n        (rs, row) -> new ExistingRecord(rs.getString(\"record_key\"), rs.getString(\"deposit_id\"),\n            rs.getString(\"payload_sha256\")),\n        record.topic(), record.partition(), record.offset());\n\n    if (existing.size() != 1) {\n      throw new InboxIdentityConflictException();\n    }\n\n    ExistingRecord previous = existing.getFirst();\n\n    if (!previous.recordKey().equals(record.key())\n        || !previous.depositId().equals(depositId)\n        || !previous.payloadHash().equals(payloadHash)) {\n\n      throw new InboxIdentityConflictException();\n    }\n\n    return false;\n  }\n\n  public long countByDepositId(String depositId) {\n\n    Long count = jdbc.queryForObject(\"\"\"\n        SELECT COUNT(*)\n        FROM kafka_inbox\n        WHERE deposit_id = ?\n        \"\"\", Long.class, depositId);\n\n    return count == null ? 0 : count;\n  }\n\n  public long countByRecord(String topic, int partition, long offset) {\n\n    Long count = jdbc.queryForObject(\"\"\"\n        SELECT COUNT(*)\n        FROM kafka_inbox\n        WHERE topic_name = ?\n          AND partition_number = ?\n          AND record_offset = ?\n        \"\"\", Long.class, topic, partition, offset);\n\n    return count == null ? 0 : count;\n  }\n\n  private static String sha256(String value) {\n\n    try {\n      byte[] digest = MessageDigest.getInstance(\"SHA-256\").digest(value.getBytes(StandardCharsets.UTF_8));\n\n      return HexFormat.of().formatHex(digest);\n",
+        "truncated": true
+      }
+    ]
+  }
+}
