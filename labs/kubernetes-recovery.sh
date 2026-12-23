@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# Rehearsal only. Run with a clean, pinned capstone checkout and private lab state.
+# Rehearsal only. Run with the clean, finished learner repository and private lab state.
 set -Eeuo pipefail
 umask 077
-[[ $# == 3 ]] || { echo 'Usage: bash kubernetes-recovery.sh COMMAND CAPSTONE_CHECKOUT PRIVATE_STATE'; exit 2; }
+[[ $# == 3 ]] || { echo 'Usage: bash kubernetes-recovery.sh COMMAND LEARNER_REPO PRIVATE_STATE'; exit 2; }
 cmd=$1
 capstone=$(realpath "$2")
 state=$(realpath -m "$3")
-revision=040bdf893a478125fc4f23d774613ee525e6d803
-[[ $(git -C "$capstone" rev-parse HEAD) == "$revision" ]] || { echo "Check out $revision in a separate capstone lab clone."; exit 2; }
-[[ -z $(git -C "$capstone" status --porcelain --untracked-files=no) ]] || { echo 'Commit or discard tracked changes in the lab clone first.'; exit 2; }
+checkpoint=$(git -C "$capstone" rev-parse -q --verify "refs/tags/wusd-course-finished^{commit}") || {
+  echo "Complete Finish and tag your final learner commit wusd-course-finished." >&2
+  exit 2
+}
+[[ $(git -C "$capstone" rev-parse HEAD) == "$checkpoint" ]] || {
+  echo "Check out your wusd-course-finished commit before running this lab." >&2
+  exit 2
+}
+[[ -z $(git -C "$capstone" status --porcelain --untracked-files=normal) ]] || { echo 'Commit your lesson files or move local lab state out of the learner repository first.'; exit 2; }
 for tool in docker k3d kubectl openssl age age-keygen jq forge cast curl python3 timeout; do
   command -v "$tool" >/dev/null || { echo "Missing lab tool: $tool"; exit 2; }
 done
@@ -16,14 +22,20 @@ source_name=wusd-course-source
 target_name=wusd-dr
 source_context=k3d-$source_name
 target_context=k3d-$target_name
-bridge_image=wusd-course-bridge:040bdf8
-bank_image=wusd-course-bank:040bdf8
+bridge_image="wusd-course-bridge:${checkpoint:0:12}"
+bank_image="wusd-course-bank:${checkpoint:0:12}"
 rpc=http://127.0.0.1:18545
 bank=http://127.0.0.1:18090
 mkdir -p "$state"
 chmod 700 "$state"
 export KUBECONFIG="$state/kubeconfig"
 context=$source_context
+if [[ $cmd != deploy ]]; then
+  [[ -f "$state/source-commit" && $(cat "$state/source-commit") == "$checkpoint" ]] || {
+    echo "Use the same finished learner commit and private state from deploy." >&2
+    exit 2
+  }
+fi
 pids=()
 trap 'for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; done' EXIT
 k() { kubectl --context "$context" -n wusd "$@"; }
@@ -109,6 +121,7 @@ start_source() {
   [[ ! -e "$KUBECONFIG" ]] || { echo 'Choose a new private state directory for a new lab.'; exit 1; }
   [[ -f "$capstone/contracts/lib/forge-std/src/Test.sol" ]] || { echo 'Restore the pinned Foundry libraries first.'; exit 1; }
   create_cluster "$source_name"
+  printf '%s\n' "$checkpoint" >"$state/source-commit"
   assemble bridge-service "$bridge_image"
   assemble core-banking-simulator "$bank_image"
   docker image inspect ghcr.io/shopify/toxiproxy:2.12.0 >/dev/null 2>&1 || docker pull ghcr.io/shopify/toxiproxy:2.12.0

@@ -16,6 +16,7 @@ jobs:
           node-version: '24'
       - run: node scripts/build.mjs
       - run: node --test scripts/site.test.mjs
+      - run: node scripts/verify-checkpoints.mjs dist
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:

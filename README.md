@@ -12,9 +12,9 @@
 [tutorial-site]: https://mimanshu-maheshwari.github.io/wusd-blockchain-tutorial/
 [tutorial-status]: https://img.shields.io/website?url=https%3A%2F%2Fmimanshu-maheshwari.github.io%2Fwusd-blockchain-tutorial%2F&label=Tutorial&up_message=up&down_message=down
 
-A project-based course that starts with an empty Java workspace. Follow the lessons in order to build an HTTP service, connect Kafka and PostgreSQL, write and deploy the wUSD smart contract, and complete a simulated deposit-to-payout flow.
+Build from a blank project. Use Spring Initializr for the Java service and Foundry for the Solidity project. Each lesson shows the complete contents and exact path of every new or edited text file, alongside diffs, verification commands, and local Git checkpoints.
 
-The source for each lesson is pinned to a historical capstone revision. `course/checkpoints.json` records full commit IDs, changed files, and selected source examples. Rebuild that inventory with `node scripts/sync-checkpoints.mjs /path/to/wusd-stablecoin-capstone` after changing the lesson pins.
+Open the tutorial to get started. The lesson pages supply the files, including the Gradle wrapper download. The project you assemble becomes the input for the final local and Kubernetes labs.
 
 ## Develop and verify
 
@@ -23,12 +23,19 @@ Use Node.js 22 or newer. The site has no npm dependencies.
 ```bash
 node scripts/build.mjs
 node --test scripts/site.test.mjs
+node scripts/verify-checkpoints.mjs dist
 python3 -m http.server 8000 --directory dist
 ```
 
-Publish the files in `dist/` using the GitHub Pages Actions workflow. Site links are relative so the project site works beneath its repository path.
+The replay verifies every displayed listing and download, then reconstructs all checkpoints in an isolated local Git repository. To exercise the starters, lesson commands, and final payout rehearsal, run:
 
-Replay the source checkpoint sequence with `node scripts/verify-checkpoints.mjs /path/to/wusd-stablecoin-capstone`. Add `--test-first` to run the first Java lab as well. The `labs/` directory contains the restart launcher, sample settings and optional Kafka storage overlay.
+```bash
+node scripts/verify-checkpoints.mjs dist --scaffold --run --finish
+```
+
+This full replay needs the Java 25, Docker, Foundry, and CLI tools listed on the site. The replay also accepts a published site URL in place of `dist`.
+
+GitHub Actions publishes the static `dist/` directory to GitHub Pages. Maintainers can regenerate `course/checkpoints.json` by passing a local reference checkout to `node scripts/sync-checkpoints.mjs`. Learners get all lesson files directly from the site.
 
 ## License
 
