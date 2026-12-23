@@ -1,26 +1,42 @@
 {
+  "2": [
+    "Apply the filename correction in the checkpoint commands before starting the service. Start the app with (cd bridge-service && bash ./gradlew bootRun) in another terminal. Expect HTTP 201 on the first request. Send a negative amount with a new deposit ID and expect HTTP 400. Stop the app with Ctrl+C before moving on.",
+    "# Start bootRun in another Bash terminal before posting.\ncurl -sS -i http://localhost:8080/api/v1/deposits \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"depositId\":\"LESSON-2-001\",\"userId\":\"USER-42\",\"walletAddress\":\"0x1111111111111111111111111111111111111111\",\"amount\":2.50,\"currency\":\"USD\"}'"
+  ],
   "3": [
-    "Start the lesson’s infrastructure before bootRun. Check the Compose service names and migrations from the same learner checkout.",
-    "docker compose -f infrastructure/docker/compose.yaml up -d\ndocker compose -f infrastructure/docker/compose.yaml ps\n# Start the bridge from another Bash session.\n(cd bridge-service && bash ./gradlew bootRun)"
+    "Use the same Compose project name each time. Start the app in another Bash session and repeat the Lesson 2 request against this checkpoint. Stop and restart PostgreSQL and the app with the same project and volume. The database keeps the created row, so an identical retry returns HTTP 200.",
+    "docker compose -p wusd-lab -f infrastructure/docker/compose.yaml up -d --wait\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T postgres pg_isready -U wusd -d wusd\n# Separate Bash terminal\n(cd bridge-service && bash ./gradlew bootRun)\n# After startup, inspect Flyway from the first terminal.\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T postgres \\\n  psql -U wusd -d wusd -c \"select version, success from flyway_schema_history order by installed_rank\""
+  ],
+  "6": [
+    "Stop the earlier bridge, then start PostgreSQL and Kafka under the same Compose project. This checkpoint disables Kafka auto-topic creation, so create fiat.deposited.v1 before running the bridge. In another terminal, start bootRun after Kafka answers the topic command. If Kafka is still starting when you create the topic, wait for it to accept connections and rerun the idempotent topic command.",
+    "docker compose -p wusd-lab -f infrastructure/docker/compose.yaml up -d --wait\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T kafka \\\n  /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create \\\n  --if-not-exists --topic fiat.deposited.v1 --partitions 2 --replication-factor 1\n# Terminal 2 after the topic exists\n(cd bridge-service && bash ./gradlew bootRun)\n# Terminal 1 after the API starts\ncurl -sS -i http://localhost:8080/api/v1/demo/fiat-deposits \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"depositId\":\"LESSON-6-001\",\"userId\":\"USER-42\",\"walletAddress\":\"0x1111111111111111111111111111111111111111\",\"amount\":2.50,\"currency\":\"USD\"}'\n# Poll the row after the Kafka consumer processes the event.\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T postgres \\\n  psql -U wusd -d wusd -c \"select deposit_id, status from mint_operations where deposit_id = 'LESSON-6-001'\""
   ],
   "10": [
-    "Start the reference development node using Lab reference. These read-only commands work without a signing account. A private chain can reuse a chain ID, so record the genesis hash too.",
+    "Create and start the local development chain using Lab reference. These read-only commands need no key. The first genesis prefunds your development account for Lesson 12. Save the funded address and genesis hash.",
     "RPC_URL=http://localhost:8545\ncast chain-id --rpc-url \"$RPC_URL\"\ncast block-number --rpc-url \"$RPC_URL\"\ncast block 0 --json --rpc-url \"$RPC_URL\" | jq -r .hash"
   ],
   "12": [
-    "Prepare the Foundry libraries in the learner project. Clone the pinned OpenZeppelin tag; record the forge-std revision immediately and use that SHA for subsequent restores. Create or import an encrypted Foundry account named wusd-dev-deployer, and fund its address from your disposable development network before broadcasting. This example uses that development account for both initial roles.",
-    "mkdir -p contracts/lib\n# Run the two clones only if the destinations do not already exist.\ngit clone --depth 1 --branch v5.4.0 https://github.com/OpenZeppelin/openzeppelin-contracts.git contracts/lib/openzeppelin-contracts\ngit clone https://github.com/foundry-rs/forge-std.git contracts/lib/forge-std\ngit -C contracts/lib/forge-std rev-parse HEAD\n(cd contracts && forge build && forge test --match-path 'test/WUSD*.t.sol' -vv)\n\nRPC_URL=http://localhost:8545\ncast chain-id --rpc-url \"$RPC_URL\"\nADMIN=$(cast wallet address --account wusd-dev-deployer)\nMINTER=$ADMIN\ncast balance \"$ADMIN\" --rpc-url \"$RPC_URL\"\n(cd contracts && forge create src/WUSD.sol:WUSD --account wusd-dev-deployer \\\n  --rpc-url \"$RPC_URL\" --broadcast --constructor-args \"$ADMIN\" \"$MINTER\")\n# Set WUSD_ADDRESS to the deployment output. Save the address and transaction hash.\ncast code \"$WUSD_ADDRESS\" --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" 'symbol()(string)' --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" 'decimals()(uint8)' --rpc-url \"$RPC_URL\""
+    "Use the funded wallet created in Lab reference. Run these from the learner repository. The named development wallet is encrypted and Forge prompts for its password. Use a legacy transaction for the local Berlin fixture. Deployment output goes in the private lab directory.",
+    "mkdir -p contracts/lib\n# Clone each library only if its destination does not already exist.\ngit clone --depth 1 --branch v5.4.0 https://github.com/OpenZeppelin/openzeppelin-contracts.git contracts/lib/openzeppelin-contracts\ngit clone https://github.com/foundry-rs/forge-std.git contracts/lib/forge-std\ngit -C contracts/lib/forge-std checkout --detach 15b2df92a05d4d2f76a06653872fefb287e0e01c\n(cd contracts && forge build && forge test --match-path \"test/WUSD*.t.sol\" -vv)\nLAB=\"$HOME/projects/mm/wusd-lab-private\"\nRPC_URL=http://127.0.0.1:8545\nADMIN=$(cat \"$LAB/besu/funded-address\")\ncast chain-id --rpc-url \"$RPC_URL\"\ncast balance \"$ADMIN\" --rpc-url \"$RPC_URL\"\n(cd contracts && forge create src/WUSD.sol:WUSD --keystore \"$LAB/keystores/deployer\" \\\n  --rpc-url \"$RPC_URL\" --legacy --broadcast --json --constructor-args \"$ADMIN\" \"$ADMIN\") >\"$LAB/deploy.json\"\nWUSD_ADDRESS=$(jq -er .deployedTo \"$LAB/deploy.json\")\ncast code \"$WUSD_ADDRESS\" --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" \"symbol()(string)\" --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" \"decimals()(uint8)\" --rpc-url \"$RPC_URL\""
   ],
   "14": [
     "The new contract has different bytecode. Deploy the Lesson 14 version in the development lab before using its burn methods. Run the Foundry burn tests and inspect the ABI for the event the Java indexer decodes.",
     "(cd contracts && forge test --match-path 'test/WUSD*.t.sol' -vv)\n(cd contracts && forge inspect src/WUSD.sol:WUSD abi)"
   ],
   "18": [
-    "Virtual-thread capacity and the limit of a downstream dependency are separate. If the standalone Java file has not yet appeared at this historical checkpoint, open the pinned setup/runbook revision in your separate tool checkout and run it there.",
-    "java -version"
+    "The original Lesson 18 checkpoint adds the executor. The standalone Java 25 preview exercise lives in the final reference commit. Extract just that source file to your private lab directory and run it without changing the learner’s source tree.",
+    "LAB=\"$HOME/projects/mm/wusd-lab-private\"\nmkdir -p \"$LAB\"\ngit show 040bdf893a478125fc4f23d774613ee525e6d803:scripts/java25/StructuredConcurrencyLab.java >\"$LAB/StructuredConcurrencyLab.java\"\njava --enable-preview --source 25 \"$LAB/StructuredConcurrencyLab.java\""
+  ],
+  "21": [
+    "Use an isolated local cluster. Create it once, keep the kubeconfig private, then apply the namespace and server-validate the numbered resources. Workload deployment additionally requires the images and secrets listed in the capstone runbook.",
+    "LAB=\"$HOME/projects/mm/wusd-lab-private\"\nmkdir -p \"$LAB\"\nchmod 700 \"$LAB\"\nk3d cluster create wusd-course --kubeconfig-update-default=false --kubeconfig-switch-context=false\n(umask 077; k3d kubeconfig get wusd-course >\"$LAB/kubeconfig\")\nkubectl --kubeconfig \"$LAB/kubeconfig\" get nodes\nkubectl --kubeconfig \"$LAB/kubeconfig\" apply -f infrastructure/kubernetes/00-namespace.yaml\n(for manifest in infrastructure/kubernetes/[1-6]0-*.yaml; do\n  kubectl --kubeconfig \"$LAB/kubeconfig\" apply --dry-run=server -f \"$manifest\" || exit 1\ndone)\n# Pause the course cluster after the exercise.\nk3d cluster stop wusd-course"
   ],
   "24": [
     "Keep the original lab separate from the restore cluster. First read the documented CLI help and run its unit tests. Use the final runbook for the live checkpoint and compare steps, including the age recipient and restore context.",
     "python3 infrastructure/disaster-recovery/dr.py --help"
+  ],
+  "16.2": [
+    "The default task checks the infrastructure. The separate tagged suite checks ledger durability, duplicate deposits and Kafka outage recovery using the bank JAR. Run it after the default task succeeds. The complete bank-to-bridge round trip is the final rehearsal.",
+    "(cd core-banking-simulator && bash ./gradlew bootJar)\n(cd full-system-tests && bash ./gradlew fullSystemTest)"
   ]
 }

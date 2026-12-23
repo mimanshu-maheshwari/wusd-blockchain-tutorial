@@ -28,3 +28,18 @@ test('internal links and assets exist relative to every page', () => {
     }
   }
 })
+
+test('the Linux filename repair travels across Lessons 2 and 3', () => {
+  const original = 'bridge-service/src/main/java/com/mm/wusd/bridge/persistance/InmemoryDepositRepository.java'
+  const fixed = original.replace('Inmemory', 'InMemory')
+  assert.ok(read('lesson-2.html').includes('git mv ' + original + ' ' + fixed))
+  assert.ok(read('lesson-3.html').includes('git mv ' + fixed + ' ' + original))
+  assert.ok(read('lesson-6.html').includes('*FiatDepositConsumerTest'))
+})
+
+test('the first database lesson pins the final V1 migration before it runs', () => {
+  const path = 'bridge-service/src/main/resources/db/migration/V1__create_mint_operations.sql'
+  assert.ok(read('lesson-3.html').includes(checkpoints['4'].commit + ' --staged --worktree -- ' + path))
+  assert.ok(read('lesson-4.html').includes('--staged --worktree -- ' + path))
+  assert.ok(read('resume.html').includes('1822764345'))
+})
