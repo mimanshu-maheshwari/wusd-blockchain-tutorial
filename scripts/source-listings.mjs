@@ -8,7 +8,7 @@ function quote(path) {
   return "'" + path.replaceAll("'", "'\\''") + "'"
 }
 
-export function renderSource(id, checkpoint, blobs, { escape, block, write }) {
+export function renderSource(id, checkpoint, blobs, { escape, block, write }, starterFiles = {}) {
   const paths = checkpoint.files
   const changed = paths.filter(({ action }) => action !== 'Remove')
   const removed = paths.filter(({ action }) => action === 'Remove')
@@ -18,7 +18,7 @@ export function renderSource(id, checkpoint, blobs, { escape, block, write }) {
     ...removed.map(({ path }) => 'git rm -- ' + quote(path))
   ]
   const actions = paths.map(({ action, path }, index) =>
-    '<li>' + escape(action) + ' <a href="#file-' + (index + 1) + '">' + escape(path) + '</a></li>'
+    '<li>' + escape(starterFiles[path] ?? action) + ' <a href="#file-' + (index + 1) + '">' + escape(path) + '</a></li>'
   ).join('')
   const listings = paths.map(({ action, path, hash, mode, change }, index) => {
     const anchor = 'file-' + (index + 1)
@@ -29,11 +29,12 @@ export function renderSource(id, checkpoint, blobs, { escape, block, write }) {
     const download = '<a href="' + assetFor(hash) + '" download="' + escape(basename(path)) + '">'
       + (blob.text === undefined ? 'Download binary' : 'Download exact file') + '</a>'
     const description = blob.text === undefined
-      ? '<p>Save the Gradle wrapper JAR at the exact path above. This binary bootstrap dependency has no copyable source listing.</p>'
+      ? '<p>' + (starterFiles[path] ? 'Keep the generated Gradle wrapper JAR if its SHA-256 checksum matches. Download the course copy if it differs.' : 'Save the Gradle wrapper JAR at the exact path above.') + '</p>'
         + block('sha256sum ' + quote(path) + '\n# Expected SHA-256: ' + hash)
       : block(blob.text, 'Full file')
+    const label = starterFiles[path] ?? action
     return '<details class="panel source-file" id="' + anchor + '" data-source-path="' + escape(path) + '"'
-      + (id === '1' && path.endsWith('/build.gradle') ? ' open' : '') + '><summary><strong>' + escape(action)
+      + (id === '1' && path.endsWith('/build.gradle') ? ' open' : '') + '><summary><strong>' + escape(label)
       + '</strong> <code>' + escape(path) + '</code></summary>'
       + '<p>' + download + (mode === '100755' ? ' · executable' : '') + '</p>'
       + (change ? '<details class="panel"><summary>What changed in this file</summary>' + block(change, 'Diff') + '</details>' : '')

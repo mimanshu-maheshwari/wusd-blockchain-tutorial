@@ -109,3 +109,11 @@ test('Kubernetes and recovery lessons ship their runnable launcher', () => {
   assert.match(launcher, /toxiproxy-routes/)
   execFileSync('bash', ['-n', resolve('dist', 'labs/kubernetes-recovery.sh')])
 })
+
+test('Lesson 1 distinguishes Spring starter output from new wUSD files', () => {
+  const html = read('lesson-1.html')
+  const summary = path => html.split('data-source-path="' + path + '"')[1].split('</summary>')[0]
+  assert.match(summary('bridge-service/build.gradle'), /Replace starter file/)
+  assert.match(summary('bridge-service/gradle/wrapper/gradle-wrapper.jar'), /Verify starter file/)
+  assert.match(summary('bridge-service/src/main/java/com/mm/wusd/bridge/api/HelloController.java'), /<strong>Create<\/strong>/)
+})

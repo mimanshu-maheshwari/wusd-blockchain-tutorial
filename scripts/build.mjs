@@ -84,8 +84,8 @@ for (const [index, row] of lessons.entries()) {
   const [id,, title, concept, build, check, evidence, question, a, b, c, answer, explanation] = row
   const checkpoint = checkpoints[id]
   const stage = stageFor(id)
-  const source = renderSource(id, checkpoint, blobs, sourceOptions)
   const scaffold = scaffolds[id]
+  const source = renderSource(id, checkpoint, blobs, sourceOptions, scaffold?.[2])
   const practice = (id === '1' ? '<h3>Start an empty learner repository</h3>' + block(setup) : '')
     + (scaffold ? '<div data-scaffold-id="' + id + '"><h3>Generate the starter project</h3><p>' + escape(scaffold[0]) + '</p>' + block(scaffold[1]) + '</div>' : '')
     + source.content

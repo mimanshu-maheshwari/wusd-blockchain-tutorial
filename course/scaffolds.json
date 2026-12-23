@@ -1,7 +1,18 @@
 {
   "1": [
-    "Start with Spring Initializr. The request selects Gradle (Groovy), Java 25, Spring Web, Actuator, and Validation. It uses Initializr’s current Spring Boot version for scaffolding. Save the lesson’s exact files below over their generated counterparts to pin the tested Spring Boot and Gradle versions. Unzip skips the starter’s module-level Git rules and application.properties because the course supplies root Git rules and application.yml. Use the listed Gradle wrapper JAR from the lesson for the exact checkpoint.",
-    "# Run from the new working Git repository root.\nSTARTER_DIR=$(mktemp -d)\ncurl -fsS --retry 2 --get https://start.spring.io/starter.zip \\\n  --data-urlencode type=gradle-project --data-urlencode language=java \\\n  --data-urlencode javaVersion=25 --data-urlencode packaging=jar \\\n  --data-urlencode dependencies=web,actuator,validation \\\n  --data-urlencode groupId=com.mm.wusd --data-urlencode packageName=com.mm.wusd.bridge \\\n  --data-urlencode artifactId=bridge-service --data-urlencode name=bridge-service \\\n  --data-urlencode baseDir=bridge-service -o \"$STARTER_DIR/bridge-service.zip\" && \\\nunzip -q \"$STARTER_DIR/bridge-service.zip\" -x \\\n  bridge-service/.gitattributes bridge-service/.gitignore \\\n  bridge-service/src/main/resources/application.properties"
+    "Spring Initializr creates the Java application, context test, Gradle build, settings, wrapper, and help file. The labels below separate those generated files from the wUSD files you write yourself. Replace the marked starter files with the tested course versions. Keep the other generated files if they match the listing or checksum, and use the supplied copies if your starter version differs. The unzip command skips module-level Git rules and application.properties because the course supplies root Git rules and application.yml.",
+    "# Run from the new working Git repository root.\nSTARTER_DIR=$(mktemp -d)\ncurl -fsS --retry 2 --get https://start.spring.io/starter.zip \\\n  --data-urlencode type=gradle-project --data-urlencode language=java \\\n  --data-urlencode javaVersion=25 --data-urlencode packaging=jar \\\n  --data-urlencode dependencies=web,actuator,validation \\\n  --data-urlencode groupId=com.mm.wusd --data-urlencode packageName=com.mm.wusd.bridge \\\n  --data-urlencode artifactId=bridge-service --data-urlencode name=bridge-service \\\n  --data-urlencode baseDir=bridge-service -o \"$STARTER_DIR/bridge-service.zip\" && \\\nunzip -q \"$STARTER_DIR/bridge-service.zip\" -x \\\n  bridge-service/.gitattributes bridge-service/.gitignore \\\n  bridge-service/src/main/resources/application.properties",
+    {
+      "bridge-service/build.gradle": "Replace starter file",
+      "bridge-service/gradle/wrapper/gradle-wrapper.properties": "Replace starter file",
+      "bridge-service/HELP.md": "Replace starter file",
+      "bridge-service/src/main/java/com/mm/wusd/bridge/BridgeServiceApplication.java": "Replace starter file",
+      "bridge-service/src/test/java/com/mm/wusd/bridge/BridgeServiceApplicationTests.java": "Replace starter file",
+      "bridge-service/gradle/wrapper/gradle-wrapper.jar": "Verify starter file",
+      "bridge-service/gradlew": "Verify starter file",
+      "bridge-service/gradlew.bat": "Verify starter file",
+      "bridge-service/settings.gradle": "Verify starter file"
+    }
   ],
   "12": [
     "Initialize the Solidity module with Foundry before writing the contract. This gives us the project directories and default configuration. Replace the starter README and foundry.toml with the full lesson files below. The offline flag leaves dependency installation to the pinned steps after the file listings.",
