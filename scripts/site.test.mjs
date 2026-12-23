@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import test from 'node:test'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -42,4 +43,14 @@ test('the first database lesson pins the final V1 migration before it runs', () 
   assert.ok(read('lesson-3.html').includes(checkpoints['4'].commit + ' --staged --worktree -- ' + path))
   assert.ok(read('lesson-4.html').includes('--staged --worktree -- ' + path))
   assert.ok(read('resume.html').includes('1822764345'))
+})
+
+test('Kubernetes and recovery lessons ship their runnable launcher', () => {
+  assert.match(read('lesson-21.html'), /kubernetes-recovery\.sh deploy/)
+  assert.match(read('lesson-24.html'), /kubernetes-recovery\.sh backup/)
+  assert.match(read('lesson-24.html'), /kubernetes-recovery\.sh restore/)
+  const launcher = read('labs/kubernetes-recovery.sh')
+  assert.match(launcher, /WUSD_EXPECTED_DEPLOYMENT_BLOCK_HASH/)
+  assert.match(launcher, /toxiproxy-routes/)
+  execFileSync('bash', ['-n', resolve('dist', 'labs/kubernetes-recovery.sh')])
 })
