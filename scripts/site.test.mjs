@@ -107,6 +107,7 @@ test('Kubernetes and recovery lessons ship their runnable launcher', () => {
   const launcher = read('labs/kubernetes-recovery.sh')
   assert.match(launcher, /WUSD_EXPECTED_DEPLOYMENT_BLOCK_HASH/)
   assert.match(launcher, /toxiproxy-routes/)
+  assert.match(launcher, /connect-recovery\) refresh_api_endpoint "\$target_name"/)
   execFileSync('bash', ['-n', resolve('dist', 'labs/kubernetes-recovery.sh')])
 })
 
@@ -172,6 +173,7 @@ test('Kubernetes recovery setup and Finish handle skipped intermediate Git check
   const guide = decode(read('kubernetes-lab.html'))
   assert.ok(guide.includes('(set -e\ncd "$HOME/wusd-course"'))
   assert.ok(guide.includes('If backup is interrupted'))
+  assert.ok(guide.includes('connect-recovery . "$STATE"'))
   for (const [id] of lessons) {
     const content = read(pageFor(id))
     for (const match of content.matchAll(/class="file-later"><strong>Coming later<\/strong> <a href="[^"]+">Lesson ([\d.]+)/g)) {

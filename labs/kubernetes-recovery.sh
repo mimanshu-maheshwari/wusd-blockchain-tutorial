@@ -75,8 +75,22 @@ import_images() {
   docker image save --platform "$platform" "$@" | \
     docker exec -i "k3d-$name-server-0" ctr -n k8s.io images import --platform "$platform" -
 }
+set_api_endpoint() {
+  local name=$1 config=$2 endpoint
+  if ! endpoint=$(docker port "k3d-$name-serverlb" 6443/tcp 2>/dev/null) || [[ ! $endpoint =~ ^127\.0\.0\.1:[1-9][0-9]*$ ]]; then
+    printf "Could not resolve the loopback API port. Start the disposable cluster with k3d cluster start %s.\n" "$name" >&2
+    return 1
+  fi
+  kubectl --kubeconfig "$config" config set-cluster "k3d-$name" --server="https://$endpoint" >/dev/null
+}
+refresh_api_endpoint() {
+  local name=$1
+  [[ -f "$state/$name.kubeconfig" && -f "$KUBECONFIG" ]] || { echo "The saved lab kubeconfig is missing." >&2; return 1; }
+  set_api_endpoint "$name" "$state/$name.kubeconfig"
+  set_api_endpoint "$name" "$KUBECONFIG"
+}
 create_cluster() {
-  local name=$1 endpoint
+  local name=$1
   if k3d cluster get "$name" >/dev/null 2>&1; then
     printf 'Cluster %s already exists. Use only the disposable cluster created for this lab.\n' "$name" >&2
     return 1
@@ -86,9 +100,7 @@ create_cluster() {
   done
   k3d cluster create "$name" --api-port 127.0.0.1:0 --image rancher/k3s:v1.35.5-k3s1 --kubeconfig-update-default=false --kubeconfig-switch-context=false --timeout 120s
   k3d kubeconfig get "$name" >"$state/$name.kubeconfig"
-  endpoint=$(docker port "k3d-$name-serverlb" 6443/tcp)
-  [[ $endpoint =~ ^127\.0\.0\.1:[1-9][0-9]*$ ]] || { echo 'Could not resolve the loopback Kubernetes API port.' >&2; return 1; }
-  kubectl --kubeconfig "$state/$name.kubeconfig" config set-cluster "k3d-$name" --server="https://$endpoint" >/dev/null
+  set_api_endpoint "$name" "$state/$name.kubeconfig"
   if [[ $name == "$source_name" ]]; then
     cp "$state/$name.kubeconfig" "$KUBECONFIG"
   else
@@ -330,8 +342,10 @@ restore() {
 }
 case "$cmd" in
   deploy) start_source ;;
-  settle) settle ;;
-  backup) backup ;;
+  settle) refresh_api_endpoint "$source_name"; settle ;;
+  backup) refresh_api_endpoint "$source_name"; backup ;;
   restore) restore ;;
-  *) echo 'Choose deploy, settle, backup, or restore.' >&2; exit 2 ;;
+  connect-source) refresh_api_endpoint "$source_name" ;;
+  connect-recovery) refresh_api_endpoint "$target_name" ;;
+  *) echo 'Choose deploy, settle, backup, restore, connect-source, or connect-recovery.' >&2; exit 2 ;;
 esac
