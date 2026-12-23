@@ -6,7 +6,7 @@
     "A blockchain product often has an ordinary HTTP application at its edge. Spring Boot starts the Java service; Gradle describes the build and the wrapper distributes the build tool.",
     "Generate the initial Java module with Spring Initializr. Replace the base starter files with the full pinned versions shown here, then add the health controller and tests.",
     "(cd bridge-service && bash ./gradlew test)",
-    "Start bootRun in another Bash session and request /api/v1/hello. Expect status RUNNING. If port 8080 is busy, stop the earlier process or choose a different server port and use it in curl.",
+    "Expect BUILD SUCCESSFUL. The first run above checks hello and health. If port 8080 is busy, stop your earlier bootRun or start it with SERVER_PORT=8081 and use port 8081 in both curl commands.",
     "Which component handles GET /api/v1/hello?",
     "A Besu validator",
     "The Spring REST controller",

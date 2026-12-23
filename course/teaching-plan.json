@@ -1,0 +1,392 @@
+{
+  "1": [
+    "Get one Java service to answer two HTTP requests. Spring Initializr gives you the shell. First make the service runnable, then add your own hello endpoint. Actuator already supplies the health endpoint.",
+    [
+      "build.gradle",
+      "settings.gradle",
+      "gradle-wrapper.properties",
+      "gradle-wrapper.jar",
+      "gradlew",
+      "gradlew.bat",
+      "BridgeServiceApplication.java",
+      "application.yml",
+      "HelloController.java",
+      "HelloControllerTest.java",
+      "BridgeServiceApplicationTests.java",
+      "TokenAmount.java",
+      "TokenAmountTest.java",
+      ".gitignore",
+      "README.md",
+      "HELP.md"
+    ],
+    "https://docs.spring.io/spring-boot/reference/actuator/endpoints.html"
+  ],
+  "2": [
+    "Follow one deposit request from its JSON body to a stored result. Agree on the request and response, put the business rule in a service, then give the service a storage boundary.",
+    [
+      "DepositRequest.java",
+      "TokenAmount.java",
+      "Deposit.java",
+      "DepositRepository.java",
+      "InMemoryDepositRepository.java",
+      "DepositService.java",
+      "DepositResponse.java",
+      "DepositController.java",
+      "ApiExceptionHandler.java"
+    ],
+    "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html"
+  ],
+  "3": [
+    "The deposit API loses its data when Java exits. Create a schema that survives the process, connect the service through JDBC, and repeat a deposit after restarting.",
+    [
+      "compose.yaml",
+      "V1__create_mint_operations.sql",
+      "build.gradle",
+      "application.yml",
+      "JdbcDepositRepository.java",
+      "DepositRepository.java",
+      "DepositService.java"
+    ],
+    "https://www.postgresql.org/docs/17/tutorial-sql.html"
+  ],
+  "4": [
+    "A caller can retry after losing the HTTP response. Bind an identity to the original payload, store it in PostgreSQL, and reject a retry with different fields.",
+    [
+      "DepositFingerprint.java",
+      "V2__",
+      "V3__",
+      "Deposit.java",
+      "DepositRepository.java",
+      "JdbcDepositRepository.java",
+      "DepositService.java",
+      "DepositController.java"
+    ],
+    "https://www.postgresql.org/docs/17/ddl-constraints.html"
+  ],
+  "5": [
+    "Exercise the money and persistence boundaries you built. Move from fast amount checks to tests that can expose rollback and concurrent database behavior.",
+    [
+      "TokenAmount",
+      "DepositFingerprint",
+      "DepositService",
+      "DepositController",
+      "PostgresIntegrationTest",
+      "JdbcDepositRepository",
+      "DepositConcurrencyTest",
+      "DepositTransactionFailureTest"
+    ],
+    "https://java.testcontainers.org/"
+  ],
+  "6": [
+    "Let the publisher and receiver run independently. Define the event they agree on, create its Kafka topic, and follow one message into the deposit service.",
+    [
+      "FiatDepositedEvent.java",
+      "compose.yaml",
+      "build.gradle",
+      "application.yml",
+      "FiatDepositProducer.java",
+      "DemoDepositPublisherController.java",
+      "FiatDepositConsumer.java"
+    ],
+    "https://kafka.apache.org/documentation/#intro_concepts_and_terms"
+  ],
+  "7": [
+    "A message can arrive again after a crash. Record its identity and protected deposit work together, then decide when the consumer can acknowledge or retry it.",
+    [
+      "V4__",
+      "KafkaInboxRepository.java",
+      "FiatDepositRecordProcessor.java",
+      "FiatDepositConsumer.java",
+      "KafkaErrorHandlingConfig.java",
+      "application.yml"
+    ],
+    "https://docs.spring.io/spring-kafka/reference/kafka/annotation-error-handling.html"
+  ],
+  "8": [
+    "Follow the same database write through different transaction boundaries. Separate the caller, transaction owner, and test so you can see when rollback or lock contention occurs.",
+    [
+      "TransactionLabServices.java",
+      "TransactionBehaviorIntegrationTest.java",
+      "TransactionLabIntegrationTest.java",
+      "HikariPoolSafetyTest.java"
+    ],
+    "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html"
+  ],
+  "9": [
+    "An accepted Kafka event still needs durable mint work. Add the outbox, create the work with the deposit, then claim and finish jobs only while you own the right fence.",
+    [
+      "V5__",
+      "MintWorkClaim.java",
+      "MintOutboxRepository.java",
+      "FiatDepositRecordProcessor.java",
+      "MintOutboxWorker.java",
+      "DemoMintWorkHandler.java",
+      "MintOutboxScheduler.java",
+      "application.yml"
+    ],
+    "https://www.postgresql.org/docs/17/sql-select.html"
+  ],
+  "10": [
+    "Before deploying a token, follow a raw transaction. Read Besu over JSON-RPC, sign a development transaction, then persist its identity so a timeout can be checked later.",
+    [
+      "BesuRpcClient.java",
+      "V6__",
+      "PreparedTransaction.java",
+      "DemoTransactionSigner.java",
+      "TransactionJournal.java",
+      "TransactionProbeService.java",
+      "BesuProbeMain.java"
+    ],
+    "https://ethereum.org/en/developers/docs/apis/json-rpc/"
+  ],
+  "11": [
+    "Multiple workers can use one signer. Coordinate nonces in the database, store the signed attempt before broadcast, and recover the original attempt after an uncertain response.",
+    [
+      "V7__",
+      "NonceReservation.java",
+      "DistributedNonceAllocator.java",
+      "SignedAttempt.java",
+      "DurableSigningService.java",
+      "AttemptStateRepository.java",
+      "AttemptBroadcaster.java",
+      "NonceReconciler.java"
+    ],
+    "https://ethereum.org/en/developers/docs/transactions/"
+  ],
+  "12": [
+    "Turn an accepted deposit into a token mint. First make the contract enforce one deposit key per mint. Then teach the bridge to construct the call, capture the intent, and verify the result independently.",
+    [
+      "foundry.toml",
+      "contracts/src/WUSD.sol",
+      "contracts/test/WUSD.t.sol",
+      "V8__",
+      "WusdAbi.java",
+      "ExpectedMint.java",
+      "MintIntentRepository.java",
+      "WusdMintSigningService.java",
+      "WusdMintEventDecoder.java",
+      "VerifiedMint.java",
+      "WusdMintVerifier.java",
+      "MintSettlementRepository.java",
+      "MintReconciliationService.java"
+    ],
+    "https://eips.ethereum.org/EIPS/eip-20"
+  ],
+  "13": [
+    "A successful mint can outlive the worker that sent it. Make the database finalization and banking notice durable, then show how a later worker resumes at the recorded step.",
+    [
+      "V9__",
+      "SettlementNotice.java",
+      "FencedMintFinalizer.java",
+      "MintRecoveryOrchestrator.java",
+      "MintRecoveryWorker.java",
+      "CoreBankingNoticeRepository.java",
+      "CoreBankingSettlementClient.java",
+      "CoreBankingNoticeWorker.java",
+      "CoreBankingNoticeScheduler.java"
+    ],
+    "https://www.postgresql.org/docs/17/tutorial-transactions.html"
+  ],
+  "14": [
+    "Follow the money in the opposite direction. A holder burns wUSD, the bridge proves the event belongs to the canonical chain and an authorization exists, then sends a stable payout instruction. Keep the burn ID, chain event identity, and payout identity distinct.",
+    [
+      "contracts/src/WUSD.sol",
+      "contracts/test/WUSDBurn.t.sol",
+      "BesuRpcClient.java",
+      "V10__",
+      "BurnEvent.java",
+      "BurnEventCodec.java",
+      "BurnRepository.java",
+      "BurnBlockIndexer.java",
+      "BurnChainVerifier.java",
+      "PayoutRepository.java",
+      "CoreBankingPayoutClient.java",
+      "PayoutWorker.java",
+      "BurnJobScheduling.java",
+      "application.yml"
+    ],
+    "https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_getlogs"
+  ],
+  "15": [
+    "Compare independent views at one cutoff. Read the bridge snapshot, pin the chain supply to a checkpoint, then calculate and save differences without sending a mint or payout.",
+    [
+      "ReconciliationModels.java",
+      "V11__",
+      "ReconciliationSnapshotRepository.java",
+      "ChainSupplyReader.java",
+      "ReconciliationEvaluator.java",
+      "ReconciliationReportRepository.java",
+      "ReconciliationService.java",
+      "ReconciliationCommand.java"
+    ],
+    "https://www.postgresql.org/docs/17/transaction-iso.html"
+  ],
+  "16": [
+    "Balanced totals can hide offsetting errors. Define evidence feeds, match individual transaction identities, and persist a finding when the facts disagree or one source is unavailable.",
+    [
+      "AuditModel.java",
+      "CanonicalChainEvidence.java",
+      "CoreBankingLedgerEvidence.java",
+      "BesuCanonicalChainEvidence.java",
+      "HttpCoreBankingLedgerEvidence.java",
+      "TransactionAuditor.java",
+      "V12__",
+      "AuditStore.java",
+      "AuditJob.java",
+      "AuditLauncher.java"
+    ],
+    "https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_gettransactionreceipt"
+  ],
+  "17": [
+    "Turn an audit finding into something an operator can investigate. Save evidence, separate the maker and checker roles, and only dispatch an approved durable remediation command.",
+    [
+      "V13__",
+      "IncidentModel.java",
+      "IncidentIdentity.java",
+      "IncidentHashing.java",
+      "IncidentErrors.java",
+      "IncidentStore.java",
+      "RemediationGateway.java",
+      "DisabledRemediationGateway.java",
+      "IncidentService.java",
+      "RemediationExecutor.java",
+      "IncidentAuthentication.java",
+      "IncidentController.java"
+    ],
+    "https://docs.spring.io/spring-framework/reference/data-access/transaction.html"
+  ],
+  "18": [
+    "Keep settlement responsive when work arrives faster than dependencies can handle it. Bound the work admitted per operation, wire those limits, and exercise capacity and shutdown behavior.",
+    [
+      "Workload.java",
+      "WorkloadLimits.java",
+      "BoundedExecutor.java",
+      "WorkloadExecutors.java",
+      "ConcurrencyConfiguration.java",
+      "AuditExecutionService.java"
+    ],
+    "https://docs.oracle.com/en/java/javase/25/core/virtual-threads.html"
+  ],
+  "19": [
+    "A timeout leaves a question about what happened remotely. Classify that evidence first, then use deadlines, bounded retries, and a durable recovery path where an effect may already exist.",
+    [
+      "Dependency.java",
+      "DependencyFailure.java",
+      "FailureClassifier.java",
+      "OperationDeadline.java",
+      "ResilienceSettings.java",
+      "ResilienceConfiguration.java",
+      "DependencyExecutor.java",
+      "DurableWorkDispatcher.java"
+    ],
+    "https://resilience4j.readme.io/docs"
+  ],
+  "20": [
+    "Decide what to measure before driving load. Separate offered requests from completed settlement, then collect latency and backlog evidence so the throughput figure has context.",
+    [
+      "REPORT_TEMPLATE.md",
+      "deposits.js",
+      "run-load.fish",
+      "collect-metrics.fish"
+    ],
+    "https://grafana.com/docs/k6/latest/"
+  ],
+  "21": [
+    "Put the running topology into Kubernetes. Provision dependency storage and run migrations before the application starts. Then see how multiple bridge replicas share the durable coordination you built.",
+    [
+      "00-namespace.yaml",
+      "postgres.template.yaml",
+      "10-dependencies.yaml",
+      "20-migration.yaml",
+      "ClusterWorkers.java",
+      "ClusterIngressGuard.java",
+      "30-applications.yaml",
+      "40-network-policies.yaml",
+      "50-audit.yaml",
+      "60-hpa.yaml"
+    ],
+    "https://kubernetes.io/docs/concepts/workloads/controllers/"
+  ],
+  "22": [
+    "Follow one operation across the bridge, bank, broker, and chain. Collect application measurements and traces first, then use dashboards and alerts to ask what is taking time.",
+    [
+      "Trace.java",
+      "SafeHttpTraceFilter.java",
+      "TelemetryConfiguration.java",
+      "LedgerSampler.java",
+      "ExecutorMetricsConfiguration.java",
+      "otel-collector.yaml",
+      "prometheus.yaml",
+      "stack.yaml",
+      "generate-dashboard.py"
+    ],
+    "https://opentelemetry.io/docs/concepts/signals/"
+  ],
+  "23": [
+    "Separate what operators, services, and observers can do. Put the permissions at their own boundary, then supply the local configuration and test that callers only get the access they need.",
+    [
+      "ApplicationBoundaryConfiguration.java",
+      "ManagementBoundaryConfiguration.java",
+      "bank-roles.sql",
+      "bridge-roles.sql",
+      "observer-roles.sql",
+      "prepare-kafka-tls.sh",
+      "kafka-patch.yaml",
+      "management-network.yaml"
+    ],
+    "https://kubernetes.io/docs/concepts/configuration/secret/"
+  ],
+  "24": [
+    "A backup needs to tell you what was true at one point in time. Check that writers are fenced, capture each dependency’s data and evidence, then restore into a separate cluster and compare.",
+    [
+      "bridge-ready.sql",
+      "bank-ready.sql",
+      "dr.py",
+      "post-restore-evidence.sql",
+      "test_dr.py"
+    ],
+    "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+  ],
+  "16.1": [
+    "Give the bank its own process and independent ledger. A deposit must commit a posting, journal entry, and outbox row together. The bridge can then compare its evidence with the bank’s.",
+    [
+      "V1__create_bank_ledger",
+      "BankModel.java",
+      "BankEventKeys.java",
+      "BankErrors.java",
+      "BankLedgerService.java",
+      "BankOutboxPublisher.java",
+      "BankSnapshotService.java",
+      "BankAuthentication.java",
+      "BankController.java",
+      "BankApplication.java",
+      "application.yml",
+      "compose.bank.yml"
+    ],
+    "https://www.postgresql.org/docs/17/tutorial-transactions.html"
+  ],
+  "16.2": [
+    "Run a boundary test across real local dependencies. Bring up the network and processes, observe when they become healthy, and then exercise banking and infrastructure behavior under failure.",
+    [
+      "TestSettings.java",
+      "besu-genesis.json",
+      "InfrastructureEnvironment.java",
+      "FaultProxy.java",
+      "RpcClient.java",
+      "Eventually.java",
+      "ApplicationProcess.java",
+      "InfrastructureIntegrationTest.java",
+      "BankSystemIntegrationTest.java"
+    ],
+    "https://java.testcontainers.org/"
+  ],
+  "finish": [
+    "Bring the completed components together in one disposable lab. The rehearsal will show the chain receipt and the single bank debit for the same redemption.",
+    [
+      "wsl-doctor.sh",
+      "wsl-setup.sh",
+      "run-local-e2e.sh"
+    ],
+    "https://docs.docker.com/compose/"
+  ]
+}

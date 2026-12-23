@@ -14,6 +14,20 @@
   }
   let state = defaults()
   try { state = normalize(JSON.parse(localStorage.getItem(storageKey))) } catch {}
+  const outline = document.querySelector('.lesson-outline details')
+  if (outline && window.matchMedia?.('(min-width: 1101px)').matches) outline.open = true
+
+  function revealFile(hash) {
+    if (!/^#file-\d+$/.test(hash)) return
+    const supporting = document.getElementById(hash.slice(1))?.closest('.support-files')
+    if (supporting) supporting.open = true
+  }
+  for (const link of document.querySelectorAll('a[href^="#file-"]')) {
+    link.addEventListener('click', () => revealFile(link.hash))
+  }
+  revealFile(window.location.hash)
+  window.addEventListener('hashchange', () => revealFile(window.location.hash))
+
   const current = document.body.dataset.current
   const stage = document.body.dataset.stage
   function refresh() {

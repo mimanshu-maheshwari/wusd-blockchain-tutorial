@@ -12,7 +12,7 @@
 [tutorial-site]: https://mimanshu-maheshwari.github.io/wusd-blockchain-tutorial/
 [tutorial-status]: https://img.shields.io/website?url=https%3A%2F%2Fmimanshu-maheshwari.github.io%2Fwusd-blockchain-tutorial%2F&label=Tutorial&up_message=up&down_message=down
 
-Build from a blank project. Use Spring Initializr for the Java service and Foundry for the Solidity project. Each lesson shows the complete contents and exact path of every new or edited text file, alongside diffs, verification commands, and local Git checkpoints.
+Build from a blank project. Use Spring Initializr for the Java service and Foundry for the Solidity project. Each lesson introduces the next behavior, gives you a chance to try it, and reveals the complete code at its exact path. File explanations connect the implementation to the surrounding code. Use the lesson outline to jump between files, and check your understanding after the implementation and lab. Git commands are optional and collapsed by default.
 
 Open the tutorial to get started. The lesson pages supply the files, including the Gradle wrapper download. The project you assemble becomes the input for the final local and Kubernetes labs.
 

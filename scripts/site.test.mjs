@@ -39,7 +39,7 @@ test('every changed path has the full file or an explicit removal', () => {
       assert.equal(record.action, source.action)
       assert.ok(html.includes('<code>' + escape(record.path) + '</code>'), record.path)
       if (record.action === 'Remove') {
-        assert.ok(html.includes('git rm --'), record.path)
+        assert.ok(decode(html).includes("rm -- '" + record.path + "'"), record.path)
         continue
       }
       assert.equal(record.mode, source.mode)
@@ -112,8 +112,44 @@ test('Kubernetes and recovery lessons ship their runnable launcher', () => {
 
 test('Lesson 1 distinguishes Spring starter output from new wUSD files', () => {
   const html = read('lesson-1.html')
-  const summary = path => html.split('data-source-path="' + path + '"')[1].split('</summary>')[0]
+  const summary = path => html.split('<section class="file-step"').find(section => section.includes('data-source-path="' + path + '"')).split('</h3>')[0]
   assert.match(summary('bridge-service/build.gradle'), /Replace starter file/)
   assert.match(summary('bridge-service/gradle/wrapper/gradle-wrapper.jar'), /Verify starter file/)
-  assert.match(summary('bridge-service/src/main/java/com/mm/wusd/bridge/api/HelloController.java'), /<strong>Create<\/strong>/)
+  assert.match(summary('bridge-service/src/main/java/com/mm/wusd/bridge/api/HelloController.java'), /<span class="file-action">Create<\/span>/)
+})
+
+test('review follows build and verification, and file solutions follow the attempt', () => {
+  for (const id of [...lessons.map(lesson => lesson[0]), 'finish']) {
+    const html = read(pageFor(id))
+    const verify = html.indexOf('id="verify"')
+    const quiz = html.indexOf('class="quiz"')
+    assert.ok(verify >= 0 && quiz > verify, id)
+    assert.match(html, /<details class="panel file-index"><summary>Files changing in this section/)
+    assert.match(html, /<details class="panel git-checkpoint"><summary>Optional Git commands/)
+    assert.match(html, /<aside class="lesson-outline"><details><summary>In this lesson/)
+    for (const match of html.matchAll(/<section class="file-step" id="([^"]+)">([\s\S]*?)<\/section>/g)) {
+      const [, anchor, section] = match
+      assert.ok(html.includes('href="#' + anchor + '"'), anchor)
+      assert.match(section, /What to notice/)
+      assert.match(section, /How it fits/)
+      if (section.includes('data-source-path')) {
+        assert.match(section, /class="file-try"[\s\S]+<details class="panel source-file" data-source-path/)
+        assert.ok(section.indexOf('data-source-path') < section.indexOf('What to notice'), anchor)
+      }
+    }
+  }
+})
+
+test('first run precedes support files and burn architecture introduces separate identities', () => {
+  const first = read('lesson-1.html')
+  const firstRun = first.indexOf('id="first-check"')
+  assert.ok(firstRun > first.indexOf('data-source-path="bridge-service/src/main/java/com/mm/wusd/bridge/api/HelloController.java"'))
+  assert.ok(firstRun < first.indexOf('Optional starter documentation'))
+  assert.match(first, /localhost:8080\/actuator\/health/)
+  assert.doesNotMatch(first.match(/<figure class="architecture"[^]*?<\/figure>/)[0], /PostgreSQL/)
+  assert.match(first, /<details class="panel"><summary>Optional Git setup/)
+  const burn = read('lesson-14.html')
+  assert.match(burn, /<figure class="architecture" data-architecture>/)
+  assert.match(burn, /<dt>Burn ID<\/dt>[\s\S]*<dt>Event location<\/dt>[\s\S]*<dt>Payout ID<\/dt>/)
+  assert.match(burn, /Lesson 16\.1 builds that banking side/)
 })

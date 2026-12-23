@@ -1,0 +1,339 @@
+{
+  "BridgeServiceApplication.java": [
+    "Make the Java service start and discover the controllers you’ll place under its package.",
+    "The application class is the process entry point. Spring scans from its package to discover the web components.",
+    "It starts the Spring context that registers `HelloController` and exposes Actuator health.",
+    "21"
+  ],
+  "HelloController.java": [
+    "Add a GET endpoint at `/api/v1/hello` that returns a small JSON response with status `RUNNING`.",
+    "The GET mapping chooses the Java method for this URL. Returning a map lets Spring’s JSON converter serialize the response.",
+    "`BridgeServiceApplication` registers this controller through component scanning. `HelloControllerTest` exercises the HTTP contract.",
+    "2"
+  ],
+  "HelloControllerTest.java": [
+    "Write a web test that calls the hello URL and checks the returned status.",
+    "The web test checks HTTP mapping and JSON serialization at the edge.",
+    "It protects the behavior implemented by `HelloController`, which you checked manually with curl."
+  ],
+  "BridgeServiceApplicationTests.java": [
+    "Keep a smoke test that starts the Spring application context.",
+    "The context test catches missing or ambiguous bean wiring before you try an endpoint.",
+    "It exercises the application bootstrapping from `BridgeServiceApplication`; controller and database tests check narrower behavior."
+  ],
+  "TokenAmount.java": [
+    "Represent token quantities in integer base units. Decide what to do when a decimal input cannot be represented exactly.",
+    "Converting at the boundary keeps decimal rounding out of financial storage and arithmetic.",
+    "The deposit service turns incoming amounts into this representation before handing them to storage; Solidity later uses the same six-decimal unit.",
+    "12"
+  ],
+  "TokenAmountTest.java": [
+    "Test exact conversion and a value below the smallest supported unit.",
+    "The assertions define which amounts round-trip exactly and which inputs must be rejected.",
+    "This is the unit test for `TokenAmount`, whose result later goes to the deposit record and the contract."
+  ],
+  "DepositRequest.java": [
+    "Define the shape of a deposit request. Put the input checks close to the incoming fields.",
+    "The request record names the payload that Spring binds at the HTTP boundary. Validation rejects unacceptable values before processing.",
+    "`DepositController` receives the record and passes the validated request into `DepositService`."
+  ],
+  "DepositController.java": [
+    "Accept a deposit request and return the service’s result through HTTP. Keep business decisions out of the controller.",
+    "The controller translates HTTP into a service call and converts its result into a response.",
+    "It uses `DepositRequest` for input, delegates to `DepositService`, and returns the public response shape.",
+    "6"
+  ],
+  "DepositService.java": [
+    "Implement the decision about how to accept a deposit and what a repeated request means for this checkpoint.",
+    "This layer coordinates business rules and amount conversion, while storage remains replaceable behind an interface.",
+    "The controller calls the service; the service calls `DepositRepository`. That boundary lets the next checkpoint swap in PostgreSQL.",
+    "3"
+  ],
+  "DepositRepository.java": [
+    "Give the service a storage contract it can use regardless of where records are kept.",
+    "An interface defines which reads and writes the application needs without bringing SQL into the service.",
+    "The in-memory and JDBC implementations satisfy the same dependency used by `DepositService`."
+  ],
+  "InMemoryDepositRepository.java": [
+    "Provide an in-memory storage adapter so the first deposit request is usable.",
+    "Process-local storage is sufficient for the first exercise and disappears when the Java process ends.",
+    "`DepositService` uses the `DepositRepository` interface; PostgreSQL replaces this adapter in the next storage exercise.",
+    "3"
+  ],
+  "JdbcDepositRepository.java": [
+    "Store and retrieve deposits in PostgreSQL through JDBC. Try mapping both the incoming values and the row you get back.",
+    "JDBC binds application inputs to SQL and maps database rows back to the domain record.",
+    "It implements `DepositRepository` and depends on the deposit table created by the Flyway migrations."
+  ],
+  "DepositFingerprint.java": [
+    "Choose a deterministic identity for the immutable parts of a deposit payload.",
+    "The fingerprint lets a retry match the original payload and lets the service detect incompatible changes under the same ID.",
+    "`DepositService` compares the fingerprint against the value kept by the JDBC repository."
+  ],
+  "FiatDepositedEvent.java": [
+    "Define the information the bridge needs when a fiat deposit arrives through Kafka.",
+    "The event is the contract between producer and consumer. Distinguish the message key from the business payload.",
+    "`FiatDepositProducer` publishes it and `FiatDepositConsumer` deserializes it before handing off the work."
+  ],
+  "FiatDepositProducer.java": [
+    "Publish a deposit under a stable message key and expose whether Kafka accepts it.",
+    "The producer serializes the event and returns broker delivery feedback; this confirms publication, not completed settlement.",
+    "The demo publisher controller invokes it. The matching Kafka consumer processes the event asynchronously."
+  ],
+  "FiatDepositConsumer.java": [
+    "Read a Kafka deposit, pass it to processing, and decide when to acknowledge the message.",
+    "The placement of acknowledgment matters because a crash between a database commit and broker acknowledgment can cause redelivery.",
+    "The consumer accepts `FiatDepositedEvent` and delegates persistence or durable inbox processing to the application layer.",
+    "7"
+  ],
+  "KafkaInboxRepository.java": [
+    "Record the incoming event identity so re-delivered Kafka messages can be recognized.",
+    "A database uniqueness rule makes repeat detection durable across worker processes.",
+    "`FiatDepositRecordProcessor` uses the inbox repository alongside the deposit write."
+  ],
+  "FiatDepositRecordProcessor.java": [
+    "Keep the record of event acceptance and the corresponding deposit work in one transaction.",
+    "The database commit determines whether the inbox and its work are both visible after a failure.",
+    "The Kafka consumer calls the processor; the processor coordinates the inbox, deposit state, and later the outbox.",
+    "9"
+  ],
+  "MintOutboxRepository.java": [
+    "Persist one mint job and give a worker a way to claim it safely.",
+    "The outbox row gives later workers a durable work item. Claim conditions and fencing guard updates by a stale worker.",
+    "The deposit processor creates the work; the mint worker reads and advances it through this repository."
+  ],
+  "MintOutboxWorker.java": [
+    "Claim mint work, run its handler, and report outcomes without holding on to a stale claim.",
+    "The worker claims a durable row and only updates it under the recorded claim ownership.",
+    "It uses `MintOutboxRepository`; later versions substitute chain-aware mint and recovery handling.",
+    "13"
+  ],
+  "BesuRpcClient.java": [
+    "Give the bridge a small JSON-RPC client for reading chain state and transaction evidence.",
+    "Centralizing request and response handling lets callers distinguish a valid result from an RPC error or unavailable evidence.",
+    "The transaction probe, verifiers, and later burn indexer use the client instead of constructing their own HTTP calls."
+  ],
+  "TransactionJournal.java": [
+    "Persist enough about a signed transaction to investigate its outcome after restarting.",
+    "The journal ties the prepared transaction identity to later broadcast and confirmation evidence.",
+    "`TransactionProbeService` updates it around calls to Besu."
+  ],
+  "TransactionProbeService.java": [
+    "Wire submission and receipt observation so an RPC timeout leaves a recoverable record.",
+    "The journal records the attempt before the bridge can know whether Besu accepted it. A later observation checks the original transaction.",
+    "It coordinates `BesuRpcClient` and `TransactionJournal` rather than issuing an unrelated replacement."
+  ],
+  "DistributedNonceAllocator.java": [
+    "Reserve the next signer nonce durably when more than one worker may ask at once.",
+    "A shared reservation prevents independent worker processes from choosing the same nonce for different obligations.",
+    "`DurableSigningService` and the later WUSD signing path rely on the allocation before persisting signed attempts."
+  ],
+  "DurableSigningService.java": [
+    "Sign one authorized attempt and save it before allowing broadcast.",
+    "Persisting signed bytes lets a recovery worker identify the same attempt after a crash or timeout.",
+    "It consumes a nonce reservation and passes the stored attempt to the broadcaster.",
+    "13"
+  ],
+  "NonceReconciler.java": [
+    "Decide what can be said about a nonce using the reservation and evidence available from Besu.",
+    "An unavailable receipt is not enough evidence to release a nonce or create an unrelated replacement.",
+    "The reconciler reads the journal and Besu; the mint recovery path acts on its classification."
+  ],
+  "ExpectedMint.java": [
+    "Describe the facts that a successful on-chain mint must prove.",
+    "The expected value binds transaction identity to the business intent instead of trusting a successful receipt alone.",
+    "`WusdMintVerifier` compares it with chain evidence and returns a verified mint."
+  ],
+  "MintIntentRepository.java": [
+    "Persist the mint that the bridge means to send before handling its result.",
+    "An immutable intent makes a deposit key, recipient and amount available to a later verifier.",
+    "The WUSD signing and recovery code use it when creating or resuming a signed attempt."
+  ],
+  "WusdAbi.java": [
+    "Encode the WUSD mint call and derive a stable deposit key from the business ID.",
+    "ABI encoding translates the bridge’s fields into the input that the Solidity function expects.",
+    "The WUSD signing service uses the encoded calldata; contract and ABI tests check the agreement."
+  ],
+  "WusdMintEventDecoder.java": [
+    "Turn a matching mint log into fields the bridge can compare with its intent.",
+    "The event topic identifies the log type, while its indexed topics and data contain the relevant values.",
+    "`WusdMintVerifier` uses the decoded event while checking the expected recipient and amount."
+  ],
+  "WusdMintVerifier.java": [
+    "Design a verifier that would reject a successful receipt for the wrong mint.",
+    "A receipt status proves execution status. The verifier also compares the contract, event, and stored mint evidence with the expected intent.",
+    "`MintReconciliationService` and later recovery use verification before updating durable settlement."
+  ],
+  "WusdMintSigningService.java": [
+    "Construct a signed WUSD mint from the intent and an allocated signer nonce.",
+    "Signing binds a specific calldata payload to the chosen account and nonce; persisting the signed attempt makes retransmission identifiable.",
+    "It ties `WusdAbi` and `MintIntentRepository` into the nonce and attempt repositories."
+  ],
+  "MintSettlementRepository.java": [
+    "Only record a verified mint under the expected work claim.",
+    "The settlement write ties verification evidence back to the fenced outbox work item.",
+    "`MintReconciliationService` supplies the `VerifiedMint` after the chain checks pass."
+  ],
+  "SettlementNotice.java": [
+    "Define the immutable information banking needs to recognize a mint settlement.",
+    "The notice carries the business and chain identifiers needed to recognize repeat delivery.",
+    "`CoreBankingNoticeRepository` stores it and `CoreBankingSettlementClient` sends it."
+  ],
+  "FencedMintFinalizer.java": [
+    "Commit the verified mint and the corresponding banking notice together.",
+    "Checking the work claim prevents an old worker from finalizing against a newer owner. The transaction keeps settlement evidence and its notice aligned.",
+    "`MintRecoveryOrchestrator` calls it once blockchain evidence is sufficient."
+  ],
+  "MintRecoveryOrchestrator.java": [
+    "Resume mint processing from the latest durable attempt instead of starting the whole operation again.",
+    "The orchestrator uses the saved intent, signed attempt and observed transaction outcome to choose the next action.",
+    "The recovery worker invokes it; fencing and verification protect finalization."
+  ],
+  "CoreBankingNoticeRepository.java": [
+    "Make notices claimable and acknowledge them only under the expected ownership.",
+    "The repository stores delivery state so another worker can recover an undelivered notice after a crash.",
+    "The notice worker claims a `SettlementNotice`, sends it with the client, and records the outcome here."
+  ],
+  "CoreBankingSettlementClient.java": [
+    "Send the verified-mint notice with enough identity for banking to recognize a retry.",
+    "The HTTP boundary can lose a response after a remote commit. Repeated delivery has to represent the same settlement.",
+    "The notice worker calls the client; the banking-side persistence is introduced later.",
+    "21"
+  ],
+  "BurnEvent.java": [
+    "Represent a burn with enough identity to find the same log again.",
+    "The record carries chain, contract, block, transaction/log identity and the burn’s business fields together.",
+    "The codec populates it, the burn repository stores it, and the chain verifier checks it again before payout."
+  ],
+  "BurnEventCodec.java": [
+    "Decode a `BurnRequested` log and reject a log that does not belong to the event you expect.",
+    "A signature topic identifies the event, while the topics and data encode the fields declared by the contract.",
+    "The indexer uses the codec on Besu logs. Its result becomes the `BurnEvent` stored by the bridge."
+  ],
+  "BurnRepository.java": [
+    "Save scanned blocks and burn events so the next worker knows where to resume.",
+    "The cursor, block identity, and deduplication constraints allow durable progress and stop unsafe scanning on inconsistent chain evidence.",
+    "`BurnBlockIndexer` delegates atomic state changes here; the database model comes from V10."
+  ],
+  "BurnBlockIndexer.java": [
+    "Read the next eligible block and index only burns that match the expected canonical evidence.",
+    "The indexer combines block identity, receipt/log validation, and fencing before committing scanning progress.",
+    "It reads through `BesuRpcClient`, decodes using `BurnEventCodec`, and writes through `BurnRepository`."
+  ],
+  "BurnChainVerifier.java": [
+    "Recheck the burn’s chain evidence just before making an external payout request.",
+    "Revalidating the block and event guards against acting on evidence that no longer matches the accepted chain.",
+    "`PayoutWorker` calls the verifier before it calls the banking client."
+  ],
+  "PayoutRepository.java": [
+    "Represent a payout as one durable obligation and safely claim it for delivery.",
+    "A stable identity and ownership checks let workers retry after failures without producing a second obligation.",
+    "`PayoutWorker` reads and updates claims through this repository; V10 supplies the payout tables and constraints."
+  ],
+  "CoreBankingPayoutClient.java": [
+    "Build one payout request whose identity will stay the same if the HTTP response is lost.",
+    "The stable idempotency key lets the banking side recognize repeated delivery. The bridge cannot control whether the remote transaction commits.",
+    "`PayoutWorker` calls the bank API through this client. The simulator’s independent ledger arrives in Lesson 16.1.",
+    "16.1"
+  ],
+  "PayoutWorker.java": [
+    "Take an eligible obligation, validate its chain evidence, and send its original payout identity.",
+    "The worker separates the decision to attempt payment from durable acknowledgment of the bank’s response.",
+    "It joins `PayoutRepository`, `BurnChainVerifier`, and `CoreBankingPayoutClient` at the side-effect boundary."
+  ],
+  "BurnJobScheduling.java": [
+    "Connect scanning and payout delivery to opt-in background loops.",
+    "The scheduler controls when work runs. It leaves the ordering and ownership rules in the indexer and payout worker.",
+    "`application.yml` enables or configures the scheduled jobs; the services remain independently testable."
+  ],
+  "ChainSupplyReader.java": [
+    "Read supply from the intended contract at an exact block checkpoint.",
+    "A value from a different block or chain can make a healthy system appear inconsistent.",
+    "`ReconciliationService` pairs this observation with the bridge’s database snapshot."
+  ],
+  "ReconciliationEvaluator.java": [
+    "Compare expected circulating supply with the observed chain total and classify a discrepancy.",
+    "The evaluator is a read-only calculation. Matching totals alone cannot establish individual bank-side postings.",
+    "The service feeds it snapshots and persists the report; Lesson 16 adds transaction-level matching.",
+    "16"
+  ],
+  "ReconciliationService.java": [
+    "Collect both snapshots for one reconciliation run and save the resulting verdict.",
+    "The service keeps the act of reading evidence separate from evaluating and persisting a report.",
+    "It coordinates `ReconciliationSnapshotRepository`, `ChainSupplyReader`, `ReconciliationEvaluator`, and the report repository."
+  ],
+  "TransactionAuditor.java": [
+    "Find an offsetting error that aggregate supply would miss by matching transactions individually.",
+    "It compares independent evidence by identity and amount, so a missing posting can surface even when totals balance.",
+    "`AuditJob` prepares the chain, bank and bridge snapshots, then persists the evaluator’s result."
+  ],
+  "AuditJob.java": [
+    "Run an audit at one cutoff and record when evidence is unavailable.",
+    "Treating an unreachable source as a blocked audit avoids an apparent successful comparison with missing inputs.",
+    "The job calls the chain and bank evidence interfaces, evaluates with `TransactionAuditor`, and stores with `AuditStore`."
+  ],
+  "AuditStore.java": [
+    "Persist a run and its evidence so an operator can inspect a discrepancy later.",
+    "The store records durable findings and active cases instead of relying on a log line that may disappear.",
+    "`AuditJob` saves reports here; the incident workflow consumes persisted audit cases.",
+    "17"
+  ],
+  "BankLedgerService.java": [
+    "Post the simulated fiat effect and related journal records together.",
+    "A transaction makes the bank ledger, journal, and producer-side outbox agree after a crash or a retry.",
+    "`BankController` calls this service. `BankOutboxPublisher` later publishes the event from the recorded outbox."
+  ],
+  "BankOutboxPublisher.java": [
+    "Publish the deposit event saved by the bank’s transaction.",
+    "The bank can recover publication from durable state instead of relying on an HTTP request still being open.",
+    "The publisher reads the bank’s outbox and sends an event consumed by the bridge Kafka listener."
+  ],
+  "BankSnapshotService.java": [
+    "Expose a cutoff-based view of committed bank records for audit.",
+    "The snapshot provides bank-owned evidence instead of reflecting what the bridge already believes.",
+    "The bank controller makes this available to `HttpCoreBankingLedgerEvidence` in the bridge."
+  ],
+  "IncidentService.java": [
+    "Enforce the sequence from investigating a finding to proposing and approving an action.",
+    "Role, actor and state checks guard each decision before its storage transition.",
+    "`IncidentController` invokes the service and `IncidentStore` persists transitions and evidence."
+  ],
+  "RemediationExecutor.java": [
+    "Execute only approved work, using a durable command identity.",
+    "The executor treats the external effect and its recorded outcome as separate steps that can fail independently.",
+    "It reads command state from `IncidentStore` and invokes `RemediationGateway` through a defined boundary."
+  ],
+  "BoundedExecutor.java": [
+    "Set a hard admission limit for one workload and make overload observable.",
+    "A bounded queue protects the process when jobs arrive faster than its dependencies respond.",
+    "`WorkloadExecutors` assigns limits per workload; metrics later report capacity and rejections.",
+    "22"
+  ],
+  "FinancialDeploymentPreflight.java": [
+    "Create startup checks that can distinguish the expected chain and contract from a wrong configuration.",
+    "Deployment evidence and nonce state are checked before accepting financial traffic.",
+    "Kubernetes configuration supplies the trusted chain inputs while the preflight reads Besu and the durable bridge cursor."
+  ],
+  "dr.py": [
+    "Design an offline backup workflow that refuses to run while writers can still change the checkpoint.",
+    "The launcher verifies signed artifacts, restores four volumes in a distinct cluster, then compares recorded dependency evidence.",
+    "The Kubernetes lab runs this CLI after SQL readiness gates and before any application writers are resumed."
+  ],
+  "run-local-e2e.sh": [
+    "Trace one fresh deposit through mint, burn, and payout before running the complete rehearsal.",
+    "The script asserts a single payout debit alongside the chain and bridge results, then cleans up the disposable process state.",
+    "It launches the banking and bridge services with local PostgreSQL, Kafka and Besu dependencies."
+  ],
+  "14:WUSD.sol": [
+    "Add a redemption operation that burns a holder’s balance and exposes a business-specific event. Decide which identifiers must be unique or nonzero.",
+    "The burn ID identifies one on-chain redemption. The contract burns the caller’s balance and emits `BurnRequested` with an opaque payout reference.",
+    "`BurnEventCodec` decodes that event and the bridge must independently validate payout authorization. The contract does not move fiat.",
+    "16.1"
+  ],
+  "12:WUSD.sol": [
+    "Add a token mint entry point restricted to the right role, with a per-deposit uniqueness check.",
+    "The mint accepts a deposit identity only once, records what was minted, and emits evidence the bridge can verify.",
+    "`WusdAbi` prepares the call; `WusdMintVerifier` checks the resulting evidence. Burning comes later.",
+    "14"
+  ]
+}

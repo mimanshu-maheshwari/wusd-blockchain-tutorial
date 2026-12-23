@@ -1,4 +1,6 @@
 import { renderSource, assetFor } from './source-listings.mjs'
+import { buildScope } from './teaching-notes.mjs'
+import { architectureDiagram } from './architecture.mjs'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
@@ -11,6 +13,10 @@ const scaffolds = existsSync(resolve(root, 'course/scaffolds.json')) ? read('cou
 const stages = read('course/stages.json')
 const practiceByLesson = read('course/practice.json')
 const reviews = read('course/review.json')
+const plans = read('course/teaching-plan.json')
+const authored = read('course/file-notes.json')
+const architecture = read('course/architecture.json')
+const snapshot = {}
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const pathFor = id => 'lesson-' + id.replace('.', '-') + '.html'
@@ -29,16 +35,16 @@ const stageNav = stages.slice(1).map(([name], index) => {
     + '</summary><ul>' + items.map(([id,, title]) => '<li><a data-lesson="' + id + '" href="'
       + pathFor(id) + '">' + id + ' · ' + escape(title) + '</a></li>').join('') + '</ul></details>'
 }).join('')
-function page(title, content, current = '', stage = '') {
+function page(title, content, current = '', stage = '', outline = '') {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<meta name="description" content="A hands-on course in building the wUSD stablecoin bridge from scratch.">'
     + '<title>' + escape(title) + ' | Build wUSD</title><link rel="stylesheet" href="site.css"><script src="site.js" defer></script></head>'
     + '<body data-current="' + current + '" data-stage="' + stage + '"><a class="skip" href="#main">Skip to content</a>'
     + '<header><a class="brand" href="index.html"><span aria-hidden="true">w</span> Build wUSD</a><nav aria-label="Quick links">'
     + '<a href="index.html">Course</a><a href="reference.html">Lab reference</a><a href="resume.html">Pause &amp; resume</a></nav></header>'
-    + '<div class="layout"><aside><nav aria-label="Lessons"><h2>Lessons</h2><p id="progress" aria-live="polite"></p>'
+    + '<div class="layout' + (outline ? ' lesson-layout' : '') + '"><aside class="course-nav"><nav aria-label="Lessons"><h2>Lessons</h2><p id="progress" aria-live="polite"></p>'
     + '<input id="filter" type="search" aria-label="Find a lesson" placeholder="Find a lesson">' + stageNav
-    + '</nav></aside><main id="main">' + content + '</main></div>'
+    + '</nav></aside><main id="main">' + content + '</main>' + outline + '</div>'
     + '<footer>Build wUSD <span>·</span> ' + link('reference.html', 'Lab reference') + '</footer></body></html>'
 }
 function write(path, contents) {
@@ -53,18 +59,42 @@ for (const [hash, blob] of Object.entries(blobs)) {
 }
 write('labs/legacy-v1.sql', blobs[checkpoints.legacyV1.hash].text)
 write('labs/StructuredConcurrencyLab.java', blobs[checkpoints.structuredConcurrency.hash].text)
-const setup = "mkdir -p ~/wusd-course/wusd-lab ~/wusd-course/lab-tools\ncd ~/wusd-course/wusd-lab\ngit init\n# Set a local author if Git is not configured on this machine.\ngit config --get user.name || git config user.name \"wUSD Learner\"\ngit config --get user.email || git config user.email learner@example.invalid"
+const setup = 'mkdir -p ~/wusd-course/wusd-lab\ncd ~/wusd-course/wusd-lab'
+const gitSetup = 'git init\ngit config --get user.name || git config user.name "wUSD Learner"\ngit config --get user.email || git config user.email learner@example.invalid'
+const firstCheck = '<section id="first-check" class="milestone"><h3>Run the first version</h3>'
+  + '<p>Start Spring Boot in one terminal, then run the two requests from another. The hello route should return JSON with <code>RUNNING</code>. Actuator health should return <code>UP</code>. Stop the service with Ctrl+C before finishing the test and reference files.</p>'
+  + block('(cd bridge-service && bash ./gradlew bootRun)', 'Bash · Terminal 1')
+  + block('cd ~/wusd-course/wusd-lab\ncurl -fsS http://localhost:8080/api/v1/hello\necho\ncurl -fsS http://localhost:8080/actuator/health', 'Bash · Terminal 2')
+  + '</section><h3>Add a test for the first behavior</h3><p>The browser-facing behavior now works. Save it with a test so that future edits can check the same endpoint automatically.</p>'
+const lessonLink = id => link(pathFor(id), 'Lesson ' + id + ' · ' + lessons.find(row => row[0] === id)[2])
+function renderLessonSource(id, checkpoint, starterFiles) {
+  buildScope(snapshot, checkpoint.files)
+  return renderSource(id, checkpoint, blobs, {
+    ...sourceOptions, snapshot, authored, plan: plans[id], lessonLink, firstCheck
+  }, starterFiles)
+}
+const burnIdentities = '<h2>Three identities to keep separate</h2><dl class="identity-list">'
+  + '<dt>Burn ID</dt><dd>The contract records the holder and amount under this ID. A replay cannot burn those tokens a second time.</dd>'
+  + '<dt>Event location</dt><dd>The indexer identifies evidence by chain ID, contract address, transaction hash, and log index. A repeated block scan can recognize an event it already stored.</dd>'
+  + '<dt>Payout ID</dt><dd>The bridge keeps a stable ID for the bank request. A timeout can occur after the bank accepts it. Reusing the same ID lets the bank recognize that request on retry. Lesson 16.1 builds that banking side.</dd></dl>'
+function lessonOutline(source, id) {
+  const links = id === 'finish'
+    ? '<li><a href="#final-files">Final files</a></li><li><a href="#verify">Run the demo</a></li>'
+    : '<li><a href="#build">Build steps</a></li>' + (id === '1' ? '<li><a href="#first-check">First run</a></li>' : '')
+      + '<li><a href="#verify">Verify</a></li><li><a href="#review">Review</a></li>'
+  return '<aside class="lesson-outline"><details><summary>In this lesson</summary><nav aria-label="In this lesson"><ul>'
+    + links + '</ul><h2>Files</h2><ol>' + source.navigation + '</ol></nav></details></aside>'
+}
+function checkpointBlock(stage, message, tag) {
+  return '<details class="panel git-checkpoint"><summary>Optional Git commands</summary><p>Stage the lesson files and check the summary. Keep local credentials and generated data outside Git.</p>'
+    + block('(set -e\n' + stage + '\ngit diff --cached --stat\ngit commit -m "' + message + '"\ngit tag ' + tag + '\n)') + '</details>'
+}
 function quiz(id, number, question, answers, correct, explanation) {
   return '<form class="quiz" data-key="' + id + '-' + number + '" data-correct="' + correct + '"><fieldset><legend>'
     + escape(question) + '</legend>' + answers.map((answer, index) => '<label><input type="radio" name="answer" value="'
     + index + '" required> <span>' + escape(answer) + '</span></label>').join('')
     + '</fieldset><button type="submit">Check answer</button> <button type="reset" class="quiet">Retry</button>'
     + '<p class="feedback" role="status" hidden></p><template>' + escape(explanation) + '</template></form>'
-}
-function map(stage) {
-  const nodes = [['HTTP API', 1], ['PostgreSQL', 1], ['Kafka', 2], ['Besu / wUSD', 3], ['Bank ledger', 4]]
-  return '<nav class="flow" aria-label="System components">' + nodes.filter(([, introduced]) => introduced <= stage)
-    .map(([label], index) => link(pathFor(['2', '3', '6', '12', '16.1'][index]), label)).join('') + '</nav>'
 }
 const stageCards = stages.slice(1).map(([name], index) => {
   const stage = index + 1
@@ -73,23 +103,24 @@ const stageCards = stages.slice(1).map(([name], index) => {
     + escape(name) + '</h3><ul>' + items.map(([id,, title]) => '<li>' + link(pathFor(id), id + ' · ' + title) + '</li>').join('') + '</ul></section>'
 }).join('')
 write('index.html', page('Start here', '<div class="hero"><div class="kicker">A project-based blockchain course</div>'
-  + '<h1>Build the wUSD stablecoin bridge</h1><p>Start with an empty Git repository. Build a Java service, connect it to a development blockchain, and follow one simulated dollar deposit all the way to a token burn and payout.</p>'
+  + '<h1>Build the wUSD stablecoin bridge</h1><p>Start with an empty project folder. Build a Java service, connect it to a development blockchain, and follow one simulated dollar deposit all the way to a token burn and payout.</p>'
   + '<a class="primary" href="lesson-1.html">Start lesson 1</a> <a id="continue" class="secondary" hidden>Resume lesson</a></div>'
-  + '<section><h2>What we’re building</h2><p>A banking simulator records a deposit. A Java bridge coordinates minting an ERC-20 token on Besu. A holder burns the token and the bridge coordinates a payout with the simulator.</p>' + map(4)
+  + '<section><h2>What we’re building</h2><p>A banking simulator records a deposit. A Java bridge coordinates minting an ERC-20 token on Besu. A holder burns the token and the bridge coordinates a payout with the simulator.</p>' + architectureDiagram(architecture.overview, escape)
   + '<h2>Why build it?</h2><p>You’ll see which parts need a blockchain, which need an ordinary database, and what evidence connects them when a process stops mid-transaction.</p>'
   + '<h2>Who it’s for</h2><p>You can read basic Java and run shell commands. The lessons teach the blockchain and distributed-systems concepts as you build.</p>'
-  + '<h2>How to follow along</h2><p>Use Bash and Java 25. On Windows, run the labs in Ubuntu under WSL. Each lesson shows every file you add or replace, where it belongs, how to verify your work, and when to commit it.</p></section>'
+  + '<h2>How to follow along</h2><p>Use Bash and Java 25. On Windows, run the labs in Ubuntu under WSL. Each lesson shows every file you add or replace, where it belongs, how to verify your work, and how to save a checkpoint with Git if you use it.</p></section>'
   + '<h2>Course map</h2><div class="cards">' + stageCards + '</div>'))
 for (const [index, row] of lessons.entries()) {
   const [id,, title, concept, build, check, evidence, question, a, b, c, answer, explanation] = row
   const checkpoint = checkpoints[id]
   const stage = stageFor(id)
   const scaffold = scaffolds[id]
-  const source = renderSource(id, checkpoint, blobs, sourceOptions, scaffold?.[2])
-  const practice = (id === '1' ? '<h3>Start an empty learner repository</h3>' + block(setup) : '')
+  const source = renderLessonSource(id, checkpoint, scaffold?.[2])
+  const practice = source.fileIndex + (id === '1' ? '<h3>Set up the project folder</h3>' + block(setup)
+    + '<details class="panel"><summary>Optional Git setup</summary>' + block(gitSetup) + '</details>' : '')
     + (scaffold ? '<div data-scaffold-id="' + id + '"><h3>Generate the starter project</h3><p>' + escape(scaffold[0]) + '</p>' + block(scaffold[1]) + '</div>' : '')
     + source.content
-  const command = id === '1' ? check + '\n# Terminal 1\n(cd bridge-service && bash ./gradlew bootRun)\n# Terminal 2\ncurl -fsS http://localhost:8080/api/v1/hello' : check
+  const command = check
   const [reviewQuestion, reviewA, reviewB, reviewC, reviewAnswer, reviewExplanation] = reviews[id]
   const lab = practiceByLesson[id]
   const support = id === '18'
@@ -103,28 +134,32 @@ for (const [index, row] of lessons.entries()) {
   const migrationNote = id === '3' ? '<p>Save the V1 migration exactly as shown. Later lessons keep this file intact so Flyway can apply V2 and V3 to the existing database.</p>' : ''
   const after = index + 1 === lessons.length ? 'finish.html' : pathFor(lessons[index + 1][0])
   const content = '<div class="kicker">Stage ' + stage + ' · Lesson ' + id + '</div><h1>' + escape(title) + '</h1>'
-    + map(stage) + '<h2>Concept</h2><p>' + escape(concept) + '</p>'
-    + quiz(id, 1, question, [a, b, c], answer, explanation)
-    + '<h2>Build it in wUSD</h2><p>' + escape(build) + '</p>' + migrationNote + practice
+    + '<h2>What you’ll build</h2><p>' + escape(plans[id][0]) + '</p>'
+    + architectureDiagram(architecture[id], escape) + (id === '14' ? burnIdentities : '')
+    + (id === '1' ? '' : '<h2>What you need to know</h2><p>' + escape(concept) + '</p>')
+    + '<h2 id="build">Build it in wUSD</h2>' + (id === '1' ? '' : '<p>' + escape(build) + '</p>') + migrationNote + practice
     + labBlock
     + (id === '21' || id === '24' ? '<p>' + link('kubernetes-lab.html', 'Kubernetes and recovery lab notes') + '</p>' : '')
-    + '<h2>Verify and troubleshoot</h2>' + block(command) + '<p>' + escape(evidence) + '</p>'
+    + '<div id="verify"><h2>Verify and troubleshoot</h2>' + block(command) + '<p>' + escape(evidence) + '</p></div>'
     + (stage >= 5 ? '<p>See the ' + link('finish.html#final-files', 'final runbook files') + ' for environment prerequisites and live commands.</p>' : '')
-    + '<h2>Save your checkpoint</h2><p>Stage only the lesson files and check the summary before saving your verified work in Git. Keep credentials, generated data and private logs outside Git.</p>'
-    + block(source.stage + '\ngit diff --cached --stat\ngit commit -m "Complete wUSD lesson ' + id + '"\ngit tag wusd-lesson-' + id)
-    + '<p>' + link('reference.html', 'Official tool and concept references') + '</p>'
-    + '<h2>Review exercise</h2><p>Pick one file from this checkpoint and explain which component owns the state it touches. Use the verification output to name one thing you can establish and one thing that still requires a different source of evidence.</p>'
+    + '<h2 id="checkpoint">Save your checkpoint</h2>' + checkpointBlock(source.stage, 'Complete wUSD lesson ' + id, 'wusd-lesson-' + id)
+    + '<h2 id="review">Review exercise</h2><p>Trace the behavior you just verified through the files that implement it.</p>'
+    + quiz(id, 1, question, [a, b, c], answer, explanation)
     + quiz(id, 2, reviewQuestion, [reviewA, reviewB, reviewC], reviewAnswer, reviewExplanation)
+    + '<p>' + link(source.reference, 'Primary reading for this lesson') + ' · ' + link('reference.html', 'Lab reference')
+    + '</p><p>Ask a follow-up if a file or test result is unclear before you move on.</p>'
     + '<div class="pager"><a href="' + before + '">Previous</a><button type="button" id="complete">Mark lesson complete</button><a href="' + after + '">Next</a></div>'
-  write(pathFor(id), page(title, content, id, String(stage)))
+  write(pathFor(id), page(title, content, id, String(stage), lessonOutline(source, id)))
 }
-const finalSource = renderSource('finish', checkpoints.finish, blobs, sourceOptions)
+const finalSource = renderLessonSource('finish', checkpoints.finish)
 write('finish.html', page('Run the finished demo', '<h1>Run the finished demo</h1><p>Review and apply the final fixes and runbook updates after Lesson 24.</p>'
-  + '<h2 id="final-files">Write the final files</h2>' + finalSource.content + '<h2>Save and verify</h2><p>Commit the finished project, then run its local rehearsal.</p>'
-  + block(finalSource.stage + '\ngit diff --cached --stat\ngit commit -m "Finish the wUSD tutorial"\ngit tag wusd-course-finished\nbash scripts/wsl-doctor.sh\nWUSD_FORGE_STD_REF=15b2df92a05d4d2f76a06653872fefb287e0e01c bash scripts/wsl-setup.sh\nbash scripts/run-local-e2e.sh')
+  + '<h2 id="final-files">Write the final files</h2>' + finalSource.fileIndex + finalSource.content
+  + '<h2>Save your checkpoint</h2><p>The Kubernetes lab uses your finished Git tag. Complete the Git checkpoint if you plan to run the Kubernetes lab. Run the local rehearsal below.</p>'
+  + checkpointBlock(gitSetup + '\n' + finalSource.stage, 'Finish the wUSD tutorial', 'wusd-course-finished') + '<h2 id="verify">Run the local rehearsal</h2>'
+  + block('bash scripts/wsl-doctor.sh\nWUSD_FORGE_STD_REF=15b2df92a05d4d2f76a06653872fefb287e0e01c bash scripts/wsl-setup.sh\nbash scripts/run-local-e2e.sh')
   + '<h2>Expected evidence</h2><p>The disposable rehearsal posts a $2.50 simulated deposit, mints 2,500,000 base units, burns them, acknowledges the payout, and checks for one simulated debit. Look for <code>Full run exit=0</code>, then open the reported summary and burn receipt. Copy reviewed evidence to your lab notes before closing the terminal. For a timeout, start with the bank, bridge and container logs in the reported directory.</p>'
   + '<p>' + link('kubernetes-lab.html', 'Optional Kubernetes and recovery lab') + '</p>'
-  + quiz('finish', 1, 'Which evidence shows the simulated fiat payout really happened?', ['The burn transaction was submitted', 'The bank ledger contains the matching payout debit', 'The contract symbol is wUSD'], 1, 'The ledger debit records the simulated fiat-side effect. The burn receipt is chain-side evidence.')))
+  + quiz('finish', 1, 'Which evidence shows the simulated fiat payout really happened?', ['The burn transaction was submitted', 'The bank ledger contains the matching payout debit', 'The contract symbol is wUSD'], 1, 'The ledger debit records the simulated fiat-side effect. The burn receipt is chain-side evidence.'), '', '', lessonOutline(finalSource, 'finish')))
 const resources = [
   ['Bash on Windows (Ubuntu in WSL)', 'https://learn.microsoft.com/en-us/windows/wsl/install'],
   ['Temurin JDK 25 downloads', 'https://adoptium.net/temurin/releases/?version=25'],

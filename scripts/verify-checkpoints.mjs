@@ -66,7 +66,10 @@ async function hello() {
         const response = await fetch('http://127.0.0.1:18086/api/v1/hello', { signal: AbortSignal.timeout(1500) })
         if (response.ok) {
           assert.equal((await response.json()).status, 'RUNNING')
-          console.log('Lesson 1 hello endpoint returned RUNNING')
+          const health = await fetch('http://127.0.0.1:18086/actuator/health', { signal: AbortSignal.timeout(1500) })
+          assert.equal(health.status, 200)
+          assert.equal((await health.json()).status, 'UP')
+          console.log('Lesson 1 hello returned RUNNING and Actuator health returned UP')
           return
         }
       } catch (error) {

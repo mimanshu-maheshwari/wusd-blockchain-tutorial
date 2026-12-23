@@ -1,0 +1,290 @@
+{
+  "1": [
+    "One request through the Java service",
+    "Spring routes the hello URL to your controller. Actuator handles health at a separate URL.",
+    [
+      [
+        "Hello",
+        [
+          "curl",
+          "GET /api/v1/hello"
+        ],
+        [
+          "Spring Boot",
+          "Finds the matching route"
+        ],
+        [
+          "HelloController",
+          "Returns JSON"
+        ]
+      ],
+      [
+        "Health",
+        [
+          "curl",
+          "GET /actuator/health"
+        ],
+        [
+          "Spring Boot Actuator",
+          "Returns the service health"
+        ]
+      ]
+    ]
+  ],
+  "3": [
+    "Keep the deposit after a restart",
+    "Flyway prepares the database tables before JDBC writes deposit rows.",
+    [
+      [
+        "Deposit write",
+        [
+          "DepositController",
+          "Reads a request"
+        ],
+        [
+          "DepositService",
+          "Applies deposit rules"
+        ],
+        [
+          "JDBC repository",
+          "Writes a row"
+        ],
+        [
+          "PostgreSQL",
+          "Retains the record"
+        ]
+      ]
+    ]
+  ],
+  "6": [
+    "Deliver deposits asynchronously",
+    "Both ends of this demonstration are part of the bridge. The independent bank simulator arrives in Lesson 16.1.",
+    [
+      [
+        "Kafka handoff",
+        [
+          "Bridge demo producer",
+          "Publishes a deposit event"
+        ],
+        [
+          "Kafka",
+          "Stores the record and tracks offsets"
+        ],
+        [
+          "Bridge consumer",
+          "Hands the record to the deposit service"
+        ],
+        [
+          "PostgreSQL",
+          "Stores the deposit"
+        ]
+      ]
+    ]
+  ],
+  "12": [
+    "Turn durable work into a verified mint",
+    "The verifier checks the intended deposit, recipient and amount against the chain evidence.",
+    [
+      [
+        "Mint and verify",
+        [
+          "Mint intent",
+          "Binds the deposit, recipient and amount"
+        ],
+        [
+          "Signer + nonce journal",
+          "Signs and records an attempt"
+        ],
+        [
+          "Besu + wUSD",
+          "Runs mintOnce and emits MintSettled"
+        ],
+        [
+          "Bridge verifier",
+          "Compares receipt, event and mint record"
+        ]
+      ]
+    ]
+  ],
+  "14": [
+    "Follow a burn into a payout obligation",
+    "The bridge checks authorization and canonical chain evidence. This lesson introduces the payout client; Lesson 16.1 builds the banking simulator.",
+    [
+      [
+        "From chain to fiat",
+        [
+          "WUSD.requestBurn",
+          "Deduplicates by burn ID and emits an event"
+        ],
+        [
+          "Canonical block scanner",
+          "Tracks chain, contract, transaction hash and log index"
+        ],
+        [
+          "Bridge payout worker",
+          "Claims an obligation and rechecks the burn"
+        ],
+        [
+          "Core Banking API",
+          "Receives a stable payout identity"
+        ]
+      ],
+      [
+        "Delivery outcome",
+        [
+          "Accepted",
+          "Record the acknowledgment"
+        ],
+        [
+          "Timeout",
+          "Resolve or retry using the same payout ID"
+        ]
+      ]
+    ]
+  ],
+  "21": [
+    "Run the system in Kubernetes",
+    "Replicas share one bridge database for durable claims and signer nonces. The bank keeps a separate database.",
+    [
+      [
+        "Runtime flow",
+        [
+          "Bank deployment",
+          "Publishes deposit events"
+        ],
+        [
+          "Kafka",
+          "Delivers messages"
+        ],
+        [
+          "Bridge deployment",
+          "Three replaceable worker pods"
+        ],
+        [
+          "Besu",
+          "Executes transactions through the RPC boundary"
+        ]
+      ],
+      [
+        "Bridge state",
+        [
+          "Bridge pods",
+          "Claim work and reserve nonces"
+        ],
+        [
+          "Shared bridge PostgreSQL",
+          "Persists the journal and coordination state"
+        ]
+      ]
+    ]
+  ],
+  "24": [
+    "Fence, copy, and compare a checkpoint",
+    "The recovery target starts only its dependencies for comparison. Application writers stay stopped.",
+    [
+      [
+        "Recovery order",
+        [
+          "Source cluster",
+          "Fence writers and capture evidence"
+        ],
+        [
+          "Signed encrypted bundle",
+          "Contains four volume archives and checkpoint evidence"
+        ],
+        [
+          "Separate target cluster",
+          "Restores two databases, Kafka and Besu"
+        ],
+        [
+          "Compare",
+          "Checks data, offsets and chain evidence"
+        ]
+      ]
+    ]
+  ],
+  "overview": [
+    "The system you’ll build",
+    "This is the finished demo. The lessons introduce the components one behavior at a time.",
+    [
+      [
+        "Issue wUSD",
+        [
+          "Bank simulator",
+          "Records a deposit"
+        ],
+        [
+          "Kafka",
+          "Delivers the deposit event"
+        ],
+        [
+          "Bridge",
+          "Verifies the mint"
+        ],
+        [
+          "Besu + wUSD",
+          "Records token supply"
+        ]
+      ],
+      [
+        "Redeem wUSD",
+        [
+          "Besu + wUSD",
+          "Holder burns tokens"
+        ],
+        [
+          "Bridge + PostgreSQL",
+          "Records a payout obligation"
+        ],
+        [
+          "Bank simulator",
+          "Posts the simulated debit"
+        ]
+      ]
+    ]
+  ],
+  "16.1": [
+    "Compare three independent sources of evidence",
+    "The audit must match transactions as well as totals. Each system records different facts.",
+    [
+      [
+        "Bank-to-chain path",
+        [
+          "Bank ledger",
+          "Records the deposit and an outbox event"
+        ],
+        [
+          "Kafka",
+          "Delivers the event"
+        ],
+        [
+          "Bridge",
+          "Records its intent and verified settlement"
+        ],
+        [
+          "Besu",
+          "Records the token state"
+        ]
+      ],
+      [
+        "Inputs to the comparison",
+        [
+          "Bank ledger",
+          "Fiat postings"
+        ],
+        [
+          "Bridge journal",
+          "Obligations and acknowledgments"
+        ],
+        [
+          "Canonical chain",
+          "Mint and burn events"
+        ],
+        [
+          "Audit",
+          "Matches the three views by identity and amount"
+        ]
+      ]
+    ]
+  ]
+}
