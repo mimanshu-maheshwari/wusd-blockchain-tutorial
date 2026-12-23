@@ -1,0 +1,8 @@
+services:
+  kafka:
+    environment:
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - wusd_kafka_data:/var/lib/kafka/data
+volumes:
+  wusd_kafka_data:

@@ -12,6 +12,7 @@ test('all lessons have runnable instructions, feedback, and linked checkpoint so
     const text = read('lesson-' + id.replace('.', '-') + '.html')
     assert.ok(text.includes(title.replaceAll('&', '&amp;')), id)
     assert.ok(text.includes('Verify and troubleshoot'))
+    assert.ok(text.includes('data-key="' + id + '-2"'), id)
     assert.ok(text.includes('Save your checkpoint'))
     assert.ok(text.includes('data-correct="' + correct + '"'), id)
     assert.ok(text.includes(explanation.replaceAll('&', '&amp;')), id)

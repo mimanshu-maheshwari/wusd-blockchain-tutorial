@@ -15,3 +15,5 @@ python3 -m http.server 8000 --directory dist
 ```
 
 Publish the files in `dist/` using the GitHub Pages Actions workflow. Site links are relative so the project site works beneath its repository path.
+
+Replay the source checkpoint sequence with `node scripts/verify-checkpoints.mjs /path/to/wusd-stablecoin-capstone`. Add `--test-first` to run the first Java lab as well. The `labs/` directory contains the restart launcher, sample settings and optional Kafka storage overlay.

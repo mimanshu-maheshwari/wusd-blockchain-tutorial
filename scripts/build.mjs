@@ -8,6 +8,7 @@ const lessons = read('course/lessons.json')
 const checkpoints = read('course/checkpoints.json')
 const stages = read('course/stages.json')
 const practiceByLesson = read('course/practice.json')
+const reviews = read('course/review.json')
 const upstream = 'https://github.com/mimanshu-maheshwari/wusd-stablecoin-capstone'
 const docs = upstream + '/blob/' + checkpoints.finish.commit + '/'
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -124,6 +125,7 @@ for (const [index, row] of lessons.entries()) {
     : '<p>From the learner repo, use the changed-path list to write the lesson’s files and compare your work to the pinned source. For the full changeset, apply the reference patch below from a clean previous checkpoint. If you wrote any of the changes already, use the diff to compare first. Save your work before applying a patch in a separate practice branch or checkout.</p>'
       + samples + filesList(checkpoint) + block(checkpointCommands(checkpoint))
   const command = id === '1' ? check + '\n# Terminal 1\n(cd bridge-service && bash ./gradlew bootRun)\n# Terminal 2\ncurl -fsS http://localhost:8080/api/v1/hello' : check
+  const [reviewQuestion, reviewA, reviewB, reviewC, reviewAnswer, reviewExplanation] = reviews[id]
   const lab = practiceByLesson[id]
   const labBlock = lab ? '<h2>Hands-on lab</h2><p>' + escape(lab[0]) + '</p>' + block(lab[1]) : ''
   const before = index ? pathFor(lessons[index - 1][0]) : 'index.html'
@@ -138,6 +140,7 @@ for (const [index, row] of lessons.entries()) {
     + block('git diff --cached --stat\ngit commit -m "Complete wUSD lesson ' + id + '"\ngit tag wusd-lesson-' + id)
     + '<p>' + link(upstream + '/tree/' + checkpoint.commit, 'Pinned reference tree') + ' · ' + link('reference.html', 'Official tool and concept references') + '</p>'
     + '<h2>Review exercise</h2><p>Pick one file from this checkpoint and explain which component owns the state it touches. Use the verification output to name one thing you can establish and one thing that still requires a different source of evidence.</p>'
+    + quiz(id, 2, reviewQuestion, [reviewA, reviewB, reviewC], reviewAnswer, reviewExplanation)
     + '<div class="pager"><a href="' + before + '">Previous</a><button type="button" id="complete">Mark lesson complete</button><a href="' + after + '">Next</a></div>'
   write(pathFor(id), page(title, content, id, String(stage)))
 }
@@ -175,6 +178,7 @@ write('resume.html', page('Pause and resume', '<h1>Pause and resume</h1><h2>Save
   + '<li>Record tool versions, Compose file paths and project names, container image versions, and chain and database configuration. Save local config in a file outside Git and reload it in Bash when you start a service.</li>'
   + '<li>Use a password-protected development keystore. Keep backup copies encrypted. Never commit passwords, seed phrases, private keys, credential-bearing RPC URLs, or secret-filled logs.</li>'
   + '<li>Stop stateful stacks with the runbook’s stop commands. Keep the same Docker daemon and Compose project names. Preserve database volumes and the generated Besu directory, validator identity and chain data. The repository’s basic Kafka Compose service has no explicit named data volume. Treat broker recreation as a fresh broker unless you have configured and verified persistent storage.</li></ul>'
+  + '<h2>Restart from saved configuration</h2><p>' + escape("Keep a private config file and use the supplied launcher to read it every time. Set the deployment-specific keys from your checkpoint’s application.yml.") + '</p>' + block("cd ~/projects/mm\nmkdir -p wusd-lab-private\nchmod 700 wusd-lab-private\ncp -n wusd-blockchain-tutorial/labs/wusd.env.example wusd-lab-private/wusd.env\nchmod 600 wusd-lab-private/wusd.env\n# Fill in your private environment settings before starting the service.\nbash wusd-blockchain-tutorial/labs/launch-service.sh wusd-lab wusd-lab-private/wusd.env bridge-service") + '<p>' + escape("On a fresh disposable Kafka lab, start and stop Compose with the same project name and both Compose files. The overlay stores Kafka data in a named volume. Switching an existing broker to this overlay starts with empty storage; preserve and migrate its data first if you need it.") + '</p>' + block("cd ~/projects/mm\ndocker compose -p wusd-lab -f wusd-lab/infrastructure/docker/compose.yaml \\\n  -f wusd-blockchain-tutorial/labs/compose.kafka-persistence.yaml up -d\n# To pause, use the same command with stop instead of up -d.\ndocker volume inspect wusd-lab_wusd_kafka_data") + '<p>' + link('labs/compose.kafka-persistence.yaml', 'Kafka persistence overlay') + ' · ' + link('labs/launch-service.sh', 'Bash launcher') + '</p>'
   + '<h2>Save a deployment record</h2><p>Record network name, chain ID, genesis block hash, contract address, deployer and role addresses, deployment transaction and block, receipt, source commit, compiler and optimizer settings, constructor arguments, ABI, and runtime bytecode hash. Include explorer verification status if it exists. Keep public metadata apart from credentials.</p>'
   + block('mkdir -p "$HOME/wusd-lab-records"\ncd ~/projects/mm/wusd-lab\ngit rev-parse HEAD > "$HOME/wusd-lab-records/source-commit.txt"\n# Set RPC_URL and WUSD_ADDRESS from your local saved deployment settings.\ncast chain-id --rpc-url "$RPC_URL" > "$HOME/wusd-lab-records/chain-id.txt"\ncast block 0 --json --rpc-url "$RPC_URL" > "$HOME/wusd-lab-records/genesis.json"\ncast code "$WUSD_ADDRESS" --rpc-url "$RPC_URL" > "$HOME/wusd-lab-records/runtime.hex"\ncast keccak "$(cat "$HOME/wusd-lab-records/runtime.hex")" > "$HOME/wusd-lab-records/runtime-hash.txt"')
   + '<h2>Resume safely</h2><ol><li>Open Bash, enter the learner repository and inspect <code>git status</code> and <code>git tag --list</code>. Reload the saved config into each process launcher.</li>'
@@ -185,3 +189,4 @@ write('resume.html', page('Pause and resume', '<h1>Pause and resume</h1><h2>Save
   + '<h2>Browser progress</h2><p>Lesson completion and selected quiz answers save in this browser. Export a copy for another device or profile. Browser progress does not contain lab secrets or recreate containers.</p>'
   + '<div class="progress-tools"><button type="button" id="export-progress">Export progress</button><label for="import-progress">Import progress</label><input id="import-progress" type="file" accept="application/json"><p id="import-result" role="status"></p></div>'))
 for (const file of ['site.css', 'site.js']) copyFileSync(resolve(root, 'assets', file), resolve(root, 'dist', file))
+for (const file of ['compose.kafka-persistence.yaml', 'launch-service.sh', 'wusd.env.example']) write('labs/' + file, readFileSync(resolve(root, 'labs', file), 'utf8'))

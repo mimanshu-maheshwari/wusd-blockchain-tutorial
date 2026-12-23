@@ -1,7 +1,7 @@
 (() => {
   const storageKey = 'build-wusd/course-v1'
   const known = new Set([...document.querySelectorAll('[data-lesson]')].map(link => link.dataset.lesson))
-  const questions = new Set([...known, 'finish'].map(id => id + '-1'))
+  const questions = new Set([...known, 'finish'].flatMap(id => [id + '-1', id + '-2']))
   const defaults = () => ({ complete: [], answers: {}, last: '' })
   function normalize(value) {
     if (!value || typeof value !== 'object' || !Array.isArray(value.complete)) throw new Error('Invalid progress file')

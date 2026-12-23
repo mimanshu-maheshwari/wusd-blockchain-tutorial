@@ -1,0 +1,210 @@
+{
+  "1": [
+    "Your first lesson’s health endpoint is UP. What can you conclude?",
+    "The Java process answers its health check",
+    "A token was minted on Besu",
+    "A deposit was committed to PostgreSQL",
+    0,
+    "This service has no token or database workflow yet."
+  ],
+  "2": [
+    "Which place should decide what happens after a valid deposit request?",
+    "The controller’s JSON serialization",
+    "The application service",
+    "The Gradle wrapper",
+    1,
+    "The service owns the workflow while the controller handles HTTP."
+  ],
+  "3": [
+    "Why keep old Flyway migrations after adding a new one?",
+    "They are replayed on every request",
+    "They let a fresh database reach the same versioned schema",
+    "They record current contract balances",
+    1,
+    "The migration history describes how the schema evolves."
+  ],
+  "4": [
+    "Two workers attempt to create the same deposit simultaneously. Which safeguard works across both?",
+    "An instance-local Java set",
+    "A shared database uniqueness rule",
+    "Each worker’s default HTTP timeout",
+    1,
+    "Both workers pass through the same durable constraint."
+  ],
+  "5": [
+    "A test overwrites the connection pool with a mock. What can it still demonstrate?",
+    "The service’s response to a repository failure",
+    "PostgreSQL’s actual row lock behavior",
+    "The Docker network’s connection limits",
+    0,
+    "A mock can exercise application behavior, while a real database is necessary for lock semantics."
+  ],
+  "6": [
+    "Which records are ordered within the same Kafka partition?",
+    "The Kafka records in append order",
+    "All records from every partition combined",
+    "Block receipts for all chain accounts",
+    0,
+    "The partition is the scope of the Kafka log order."
+  ],
+  "7": [
+    "What should happen when the same event ID arrives with a different amount?",
+    "Overwrite the inbox entry",
+    "Count it as the same successful deposit",
+    "Treat the mismatched payload as a conflict",
+    2,
+    "A repeated identity must describe the same logical event."
+  ],
+  "8": [
+    "When will calling a transactional method on the same Spring object commonly bypass transaction advice?",
+    "When the call does not cross its proxy",
+    "When the method runs a SQL SELECT",
+    "Whenever the caller uses a virtual thread",
+    0,
+    "Proxy-based advice normally applies only when the call passes through the proxy."
+  ],
+  "9": [
+    "A deposit row commits but its in-memory job vanishes. Which design addresses that gap?",
+    "Send an HTTP response before the database commit",
+    "Record the work obligation in the same database transaction",
+    "Increase the worker count",
+    1,
+    "The deposit and durable work item then survive or roll back together."
+  ],
+  "10": [
+    "Two development networks use chain ID 1337. Which extra check distinguishes them?",
+    "Comparing their genesis block hashes",
+    "Comparing the wallet tool version",
+    "Comparing the RPC ports only",
+    0,
+    "Chain IDs can be reused in local labs. The genesis identity is additional evidence."
+  ],
+  "11": [
+    "A worker times out after submitting a persisted transaction. What should it look up first?",
+    "The saved transaction hash and account nonce state",
+    "A fresh nonce for a second logical mint",
+    "Whether the JVM log printed a success message",
+    0,
+    "Resolve the uncertain first attempt before taking another chain action."
+  ],
+  "12": [
+    "A token uses six decimals. What on-chain amount represents 2.50 wUSD?",
+    "250",
+    "250000",
+    "2500000",
+    2,
+    "Multiply the displayed amount by one million base units per token."
+  ],
+  "13": [
+    "Which pair of records can show that mint and bank acknowledgment are different states?",
+    "Two copies of the contract ABI",
+    "A verified receipt and the bridge’s settlement notice status",
+    "Two RPC port numbers",
+    1,
+    "The chain receipt supports mint verification while the notice records acknowledgment progress."
+  ],
+  "14": [
+    "Why retain the burn event’s log index as part of the identity?",
+    "A single transaction can have multiple logs",
+    "It specifies the stablecoin price",
+    "It determines which user signs a transaction",
+    0,
+    "The transaction hash alone can refer to more than one log."
+  ],
+  "15": [
+    "What improves the meaning of a point-in-time supply comparison?",
+    "Reading both sides against a common chain block or cutoff",
+    "Reading the busiest database replica first",
+    "Comparing token symbols only",
+    0,
+    "Consistent cutoffs prevent misleading differences caused by progress at different times."
+  ],
+  "16": [
+    "The bank evidence endpoint times out during an audit. How should that be recorded?",
+    "As confirmed proof the ledger entry is absent",
+    "As unavailable evidence that needs another attempt",
+    "As a verified payout",
+    1,
+    "An unavailable source cannot establish whether a ledger entry exists."
+  ],
+  "17": [
+    "What belongs in an incident’s evidence before a remediation is proposed?",
+    "The discrepancy and its source records",
+    "The proposing worker’s private key",
+    "A replacement payout ID for every case",
+    0,
+    "Reviewers need the discrepancy and its supporting evidence to evaluate the proposal."
+  ],
+  "18": [
+    "The database connection pool is saturated. What follows from adding more virtual threads?",
+    "The pool automatically grows safely",
+    "More work can wait unless admission is bounded",
+    "The need for backpressure disappears",
+    1,
+    "Virtual threads reduce waiting costs while the pool retains its finite capacity."
+  ],
+  "19": [
+    "What does a circuit breaker help accomplish during dependency failure?",
+    "Make every payout atomic across HTTP and PostgreSQL",
+    "Limit repeated calls to an unhealthy dependency",
+    "Confirm that requests timed out before any remote effect",
+    1,
+    "A breaker reduces calls while the dependency is unhealthy; it cannot establish a timed-out request’s outcome."
+  ],
+  "20": [
+    "Accepted requests exceed settled requests throughout a steady load test. What should you inspect?",
+    "Backlog size and oldest obligation age",
+    "Only JVM boot time",
+    "Only the token’s symbol",
+    0,
+    "Backlog and age show whether unsettled work is accumulating."
+  ],
+  "21": [
+    "Which resource should retain database data when its pod is replaced?",
+    "Its writable container layer",
+    "A PersistentVolumeClaim with appropriate backing storage",
+    "An application Deployment’s replica count",
+    1,
+    "The PVC connects the replacement workload to retained storage."
+  ],
+  "22": [
+    "What is a trace ID useful for in this project?",
+    "Correlating work across components for diagnosis",
+    "Replacing a durable payout identity",
+    "Authorizing a mint operation",
+    0,
+    "Tracing helps observers follow work without changing the durable financial identity."
+  ],
+  "23": [
+    "Where should a service receive a private credential?",
+    "A committed manifest with the value in plain text",
+    "A scoped runtime secret supplied to that workload",
+    "An example command’s shell history",
+    1,
+    "Runtime delivery keeps secret values out of versioned examples and scopes access."
+  ],
+  "24": [
+    "Why restore into an isolated target before changing traffic?",
+    "It allows validating the restored chain and both ledgers before resuming workers",
+    "It changes the expected token decimals",
+    "It removes the need for backups",
+    0,
+    "An isolated rehearsal allows evidence comparison before any resumed settlement."
+  ],
+  "16.1": [
+    "Why give the bank its own database?",
+    "To model the bank as the owner of its own ledger and transaction boundary",
+    "To bypass transaction validation",
+    "To synchronize Ethereum nonces between validators",
+    0,
+    "The simulator teaches the boundary between two independently durable systems."
+  ],
+  "16.2": [
+    "The payout request commits at the bank, but the response is lost. What should a full-system test check?",
+    "The bank records one debit after retry",
+    "The bank records two debits after retry",
+    "The bridge deletes all payout evidence",
+    0,
+    "The retry should converge on the existing debit under the same payout identity."
+  ]
+}
