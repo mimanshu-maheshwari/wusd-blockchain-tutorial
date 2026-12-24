@@ -9,21 +9,40 @@ function quote(path) {
   return "'" + path.replaceAll("'", "'\\''") + "'"
 }
 
-const headings14 = {
-  'contracts/src/WUSD.sol': ['Add the on-chain burn', 'First give the holder a redemption action and a separate event. A token burn does not itself move simulated fiat.'],
-  'bridge-service/src/main/resources/db/migration/V10__burn_index_and_payout.sql': ['Index chain evidence and save progress', 'The cursor says where to resume. The event identity keeps the same log from generating another obligation when a block is scanned again.'],
-  'bridge-service/src/main/java/com/mm/wusd/bridge/burn/BurnChainVerifier.java': ['Recheck evidence and handle delivery', 'Between indexing and an HTTP payout request, a worker can stop or lose a response. Follow the persisted obligation and keep its payout identity on retry.']
+const starterEdits = {
+  'bridge-service/build.gradle': [
+    'In the plugins block, set the Spring Boot plugin to the course version. Keep the remaining plugins and dependencies.',
+    "id 'org.springframework.boot' version '4.1.2'", 'Gradle'
+  ],
+  'bridge-service/gradle/wrapper/gradle-wrapper.properties': [
+    'Set just distributionUrl. This makes the wrapper download the Gradle version used by the lesson.',
+    'distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.1-bin.zip', 'Properties'
+  ],
+  'contracts/foundry.toml': [
+    'Replace the short starter config below. It pins the compiler and EVM target and tells Foundry where to resolve the libraries.'
+  ]
+}
+
+function smallDiff(diff) {
+  if (!diff) return false
+  const lines = diff.split('\n')
+  return lines.length <= 46 && lines.filter(line => /^[+-](?![+-])/.test(line)).length <= 14
 }
 
 export function renderSource(id, checkpoint, blobs, options, starterFiles = {}) {
-  const { escape, block, write, snapshot, seenPaths, plan, authored, lessonLink, firstCheck } = options
+  const { escape, block, write, snapshot, seenPaths, plan, phases, authored, lessonLink, firstCheck } = options
   const [,, reference] = plan
   const paths = checkpoint.files
   const order = Object.fromEntries(paths.map((file, index) => [file.path, index + 1]))
   const sorted = teachingOrder(paths, plan[1], order)
-  const optionalSupport = path => id === "1" && /(?:^|\/)(?:README|HELP)\.md$/.test(path)
-  const format = value => escape(value).replace(/`([^`]+)`/g, '<code>$1</code>')
-  const label = file => starterFiles[file.path] ?? file.action
+  const optionalSupport = path => id === '1' && /(?:^|\/)(?:README|HELP)\.md$/.test(path)
+  const keepStarter = path => starterFiles[path] === 'Verify starter file'
+    || (id === '1' && /\/BridgeServiceApplication(?:Tests)?\.java$/.test(path))
+    || (id === '12' && path === 'contracts/README.md')
+  const format = value => escape(value).replace(/\x60([^\x60]+)\x60/g, '<code>$1</code>')
+  const label = file => keepStarter(file.path) ? 'Keep starter file'
+    : starterEdits[file.path] && starterFiles[file.path] ? 'Edit starter file'
+      : starterFiles[file.path] ?? file.action
   const fileLinks = sorted.map(file => {
     const anchor = '#file-' + order[file.path]
     return '<li>' + escape(label(file)) + ' <a href="' + anchor + '">' + escape(file.path) + '</a></li>'
@@ -34,49 +53,77 @@ export function renderSource(id, checkpoint, blobs, options, starterFiles = {}) 
     + ')</summary><ol class="paths">' + fileLinks + '</ol></details>'
   const mkdirSeen = new Set()
   const moment = id === '1' ? 'hello and health' : id === '14' ? 'burn and payout' : id === '24' ? 'recovery' : 'current'
-  const renderFile = file => {
+  const renderFile = (file, referenceOnly = false) => {
     const { action, path, hash, mode, change } = file
     const anchor = 'file-' + order[path]
-    const [attempt, explanation, connection, later] = fileNotes(id, file, snapshot, blobs, authored, moment)
-    const title = '<div class="file-heading"><span class="file-action">' + escape(label(file)) + '</span><h3><code>'
-      + escape(path) + '</code></h3></div>'
-    const context = '<div class="file-explanation"><p><strong>What to notice</strong> ' + format(explanation)
-      + '</p><p><strong>How it fits</strong> ' + format(connection) + '</p>'
+    const [, explanation, connection, later] = fileNotes(id, file, snapshot, blobs, authored, moment)
+    const title = '<div class="file-heading"><span class="file-action">' + escape(label(file)) + '</span><h4><code>'
+      + escape(path) + '</code></h4></div>'
+    const context = '<div class="file-explanation"><p>' + format(explanation) + ' ' + format(connection) + '</p>'
       + (later && Number(later) > Number(id) ? '<p class="file-later"><strong>Coming later</strong> ' + lessonLink(later) + '</p>' : '') + '</div>'
-    const transition = id === '14' && headings14[path]
-      ? '<div class="work-transition"><h3>' + escape(headings14[path][0]) + '</h3><p>' + escape(headings14[path][1]) + '</p></div>' : ''
-    if (action === 'Remove') {
-      return transition + '<section class="file-step" id="' + anchor + '">' + title
-        + '<p>' + format(attempt) + '</p>' + block('rm -- ' + quote(path)) + context + '</section>'
-    }
+    const section = contents => '<section class="file-step" id="' + anchor + '">' + title + contents + '</section>'
+    if (action === 'Remove') return section(context + block('rm -- ' + quote(path)))
     const directory = dirname(path)
-    const prep = directory === '.' || mkdirSeen.has(directory)
+    const prep = referenceOnly || starterFiles[path] || directory === '.' || mkdirSeen.has(directory)
       ? '' : '<details class="file-setup"><summary>Create this directory if needed</summary>'
         + block('mkdir -p -- ' + quote(directory)) + '</details>'
-    mkdirSeen.add(directory)
+    if (!referenceOnly) mkdirSeen.add(directory)
     const blob = blobs[hash]
+    const binary = blob.text === undefined
     const download = '<a href="' + assetFor(hash) + '" download="' + escape(basename(path)) + '">'
-      + (blob.text === undefined ? 'Download binary' : 'Download exact file') + '</a>'
-    const description = blob.text === undefined
-      ? '<p>' + (starterFiles[path] ? 'Keep the generated wrapper JAR if the checksum matches. Download the course copy if it differs.' : 'Save the wrapper JAR at the path shown above.') + '</p>'
+      + (binary ? 'Download binary' : 'Download exact file') + '</a>'
+    const full = binary
+      ? '<p>Keep the generated wrapper JAR if its checksum matches. Use the download if it differs.</p>'
         + block('sha256sum ' + quote(path) + '\n# Expected SHA-256: ' + hash)
       : block(blob.text, 'Full file')
-    const modeStep = mode === '100755'
+    const modeStep = mode === '100755' && !referenceOnly
       ? '<details class="file-setup"><summary>Make the file executable</summary>' + block('chmod +x -- ' + quote(path)) + '</details>' : ''
-    return transition + '<section class="file-step" id="' + anchor + '">' + title
-      + '<p class="file-try"><strong>' + (/^(?:Follow|Compare the generated|Check which Gradle|Check the project name|Use the existing)/.test(attempt) ? 'Follow for now' : 'Try it') + '</strong> '
-      + format(attempt) + '</p>' + prep
-      + '<details class="panel source-file" data-source-path="' + escape(path) + '"><summary><strong>'
-      + (blob.text === undefined ? 'Show the checksum and download' : 'Reveal solution') + '</strong></summary><p>' + download + '</p>'
-      + (change ? '<details class="file-setup"><summary>What changed in this file</summary>' + block(change, 'Diff') + '</details>' : '')
-      + description + modeStep + '</details>' + context + '</section>'
-      + (id === '1' && path.endsWith('/HelloController.java') ? firstCheck : '')
+    const starter = !referenceOnly && starterFiles[path] ? starterEdits[path] : undefined
+    const inlineDiff = !referenceOnly && smallDiff(change)
+    const inlineFull = !referenceOnly && !binary && (starter && !starter[1] || !starter && action === 'Create' && blob.text.split('\n').length <= 40)
+    const direct = starter
+      ? '<p class="direct-edit">' + escape(starter[0]) + '</p>' + (starter[1] ? block(starter[1], starter[2]) : '')
+      : inlineDiff ? '<p class="direct-edit">Apply the lines marked <code>+</code> and remove the lines marked <code>-</code>.</p>' + block(change, 'Diff') : ''
+    const files = inlineFull && !inlineDiff
+      ? '<div class="source-file" data-source-path="' + escape(path) + '">' + full + '<p>' + download + '</p>' + modeStep + '</div>'
+      : '<details class="panel source-file" data-source-path="' + escape(path) + '"><summary>'
+        + (binary ? 'Checksum and exact download' : 'Full file and download') + '</summary><p>' + download + '</p>'
+        + (change && !inlineDiff ? '<details class="file-setup"><summary>Show the full diff</summary>' + block(change, 'Diff') + '</details>' : '')
+        + full + modeStep + '</details>'
+    return section(context + prep + direct + files)
   }
   const support = sorted.filter(file => optionalSupport(file.path))
-  const listings = sorted.filter(file => !optionalSupport(file.path)).map(renderFile).join('')
+  const retained = sorted.filter(file => keepStarter(file.path))
+  const active = sorted.filter(file => !optionalSupport(file.path) && !keepStarter(file.path))
+  const groups = []
+  let position = 0
+  for (const [index, [heading, intro, start]] of phases.entries()) {
+    if (index) {
+      const next = active.findIndex((file, offset) => offset > position && file.path.includes(start))
+      if (next < 0) continue
+      groups.at(-1).end = next
+      position = next
+    }
+    groups.push({ heading, intro, start: position, end: active.length })
+  }
+  const groupContent = groups.map(({ heading, intro, start, end }, index) =>
+    '<section class="build-phase" id="build-phase-' + (index + 1) + '"><h3>' + escape(heading) + '</h3>'
+    + '<p class="phase-intro">' + escape(intro) + '</p>'
+    + active.slice(start, end).map(file => renderFile(file)
+      + (id === '1' && file.path.endsWith('/HelloController.java') ? firstCheck : '')).join('')
+    + '</section>'
+  ).join('')
+  const listings = (retained.length ? '<p class="starter-note">'
+    + (id === '1' ? 'Keep the generated Gradle scripts, wrapper JAR, project settings, application class, and context-load test. Make the two version edits below.'
+      : 'Keep the generated Foundry README as a reference. Use the Solidity steps below to configure and build this project.')
+    + '</p><details class="panel support-files starter-files"><summary>Generated files and exact starter copies</summary>'
+    + '<p>Use an exact copy here if your generator output differs and you need the pinned checkpoint.</p>'
+    + retained.map(file => renderFile(file, true)).join('') + '</details>' : '')
+    + groupContent
     + (support.length ? '<details class="panel support-files"><summary>Optional starter documentation</summary>'
-      + '<p>Follow these copies if you want the same documentation as the reference project. You can learn about these files separately. They are optional for the Java service and the first checkpoint.</p>'
-      + support.map(renderFile).join('') + '</details>' : '')
+      + '<p>Keep these reference files if you want a copy of the course documentation.</p>'
+      + support.map(file => renderFile(file, true)).join('') + '</details>' : '')
+  const sections = groups.map(({ heading }, index) => '<li><a href="#build-phase-' + (index + 1) + '">' + escape(heading) + '</a></li>').join('')
   const changed = Object.values(snapshot)
   const optionalInGit = path => ['README.md', 'bridge-service/HELP.md'].includes(path)
   const optionalFiles = changed.filter(({ path }) => optionalInGit(path))
@@ -89,5 +136,5 @@ export function renderSource(id, checkpoint, blobs, options, starterFiles = {}) 
   const manifest = paths.map(({ action, path, hash, mode }) =>
     action === 'Remove' ? { action, path } : { action, path, mode, hash, asset: assetFor(hash), binary: blobs[hash].text === undefined })
   write('source/lesson-' + id + '.json', JSON.stringify(manifest) + '\n')
-  return { fileIndex, content: listings, navigation, reference, stage }
+  return { fileIndex, content: listings, navigation, sections, reference, stage }
 }

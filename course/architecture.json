@@ -15,7 +15,8 @@
         ],
         [
           "HelloController",
-          "Returns JSON"
+          "Returns JSON",
+          "/HelloController.java"
         ]
       ],
       [
@@ -26,7 +27,36 @@
         ],
         [
           "Spring Boot Actuator",
-          "Returns the service health"
+          "Returns the service health",
+          "/build.gradle"
+        ]
+      ]
+    ]
+  ],
+  "2": [
+    "From an HTTP request to an in-memory deposit",
+    "The service can change storage later without changing the request shape.",
+    [
+      [
+        "Deposit path",
+        [
+          "HTTP request",
+          "JSON reaches the controller"
+        ],
+        [
+          "Request + TokenAmount",
+          "Validate and convert the amount",
+          "/DepositRequest.java"
+        ],
+        [
+          "DepositService",
+          "Applies the business rules",
+          "/DepositService.java"
+        ],
+        [
+          "In-memory repository",
+          "Keeps the result while this process runs",
+          "/InMemoryDepositRepository.java"
         ]
       ]
     ]
@@ -56,6 +86,34 @@
       ]
     ]
   ],
+  "4": [
+    "One identity, two possible retries",
+    "The stored deposit remains the comparison point for each retry.",
+    [
+      [
+        "Request path",
+        [
+          "Deposit ID",
+          "Find the existing operation"
+        ],
+        [
+          "Fingerprint",
+          "Compare normalized input"
+        ]
+      ],
+      [
+        "Delivery outcome",
+        [
+          "Same input",
+          "Return the existing deposit"
+        ],
+        [
+          "Changed input",
+          "Report a conflict"
+        ]
+      ]
+    ]
+  ],
   "6": [
     "Deliver deposits asynchronously",
     "Both ends of this demonstration are part of the bridge. The independent bank simulator arrives in Lesson 16.1.",
@@ -81,6 +139,109 @@
       ]
     ]
   ],
+  "7": [
+    "Save the deposit before acknowledging Kafka",
+    "The inbox and deposit operation share a database transaction. The broker acknowledgment comes after that transaction.",
+    [
+      [
+        "Listener path",
+        [
+          "Kafka record",
+          "Topic, partition, and offset"
+        ],
+        [
+          "Inbox transaction",
+          "Recognizes a repeated delivery"
+        ],
+        [
+          "Deposit service",
+          "Uses the business deposit ID"
+        ],
+        [
+          "Listener",
+          "Acknowledges successful processing"
+        ]
+      ]
+    ]
+  ],
+  "9": [
+    "Work survives a stopped worker",
+    "The outbox holds a claim and lease in PostgreSQL so a replacement worker has durable state to inspect.",
+    [
+      [
+        "Outbox path",
+        [
+          "Deposit transaction",
+          "Saves work with the deposit"
+        ],
+        [
+          "PostgreSQL outbox",
+          "Persists state and ownership"
+        ],
+        [
+          "Worker",
+          "Claims and handles a record"
+        ],
+        [
+          "Scheduler",
+          "Returns to unfinished work"
+        ]
+      ]
+    ]
+  ],
+  "10": [
+    "Follow a signed transaction",
+    "A receipt describes an observed chain result. The journal preserves the attempt while the application waits.",
+    [
+      [
+        "Transaction path",
+        [
+          "Bridge probe",
+          "Builds an intent to submit",
+          "/BesuProbeMain.java"
+        ],
+        [
+          "Signer and journal",
+          "Signs and stores the attempt"
+        ],
+        [
+          "Besu RPC",
+          "Accepts the transaction and exposes receipts",
+          "/BesuRpcClient.java"
+        ],
+        [
+          "Bridge reader",
+          "Checks the returned status",
+          "/TransactionProbeService.java"
+        ]
+      ]
+    ]
+  ],
+  "11": [
+    "Coordinate one signer across workers",
+    "A signer nonce must stay coordinated across replica restarts.",
+    [
+      [
+        "Signing path",
+        [
+          "Worker",
+          "Requests a nonce"
+        ],
+        [
+          "PostgreSQL nonce state",
+          "Reserves a value durably"
+        ],
+        [
+          "Signing service",
+          "Persists the signed attempt"
+        ],
+        [
+          "Broadcaster",
+          "Sends it to Besu"
+        ]
+      ]
+    ]
+  ],
   "12": [
     "Turn durable work into a verified mint",
     "The verifier checks the intended deposit, recipient and amount against the chain evidence.",
@@ -89,7 +250,8 @@
         "Mint and verify",
         [
           "Mint intent",
-          "Binds the deposit, recipient and amount"
+          "Binds the deposit, recipient and amount",
+          "/MintIntentRepository.java"
         ],
         [
           "Signer + nonce journal",
@@ -97,11 +259,38 @@
         ],
         [
           "Besu + wUSD",
-          "Runs mintOnce and emits MintSettled"
+          "Runs mintOnce and emits MintSettled",
+          "contracts/src/WUSD.sol"
         ],
         [
           "Bridge verifier",
-          "Compares receipt, event and mint record"
+          "Compares receipt, event and mint record",
+          "/WusdMintVerifier.java"
+        ]
+      ]
+    ]
+  ],
+  "13": [
+    "Recover the mint and deliver the notice",
+    "The bank notice has its own durable delivery state after the mint has been verified.",
+    [
+      [
+        "Recovery path",
+        [
+          "Stored signing attempt",
+          "Find incomplete work"
+        ],
+        [
+          "Chain verifier",
+          "Checks the canonical result"
+        ],
+        [
+          "Fenced finalizer",
+          "Records settlement"
+        ],
+        [
+          "Notice worker",
+          "Delivers the banking notice"
         ]
       ]
     ]
@@ -114,19 +303,23 @@
         "From chain to fiat",
         [
           "WUSD.requestBurn",
-          "Deduplicates by burn ID and emits an event"
+          "Deduplicates by burn ID and emits an event",
+          "contracts/src/WUSD.sol"
         ],
         [
           "Canonical block scanner",
-          "Tracks chain, contract, transaction hash and log index"
+          "Tracks chain, contract, transaction hash and log index",
+          "/BurnBlockIndexer.java"
         ],
         [
           "Bridge payout worker",
-          "Claims an obligation and rechecks the burn"
+          "Claims an obligation and rechecks the burn",
+          "/PayoutWorker.java"
         ],
         [
           "Core Banking API",
-          "Receives a stable payout identity"
+          "Receives a stable payout identity",
+          "/CoreBankingPayoutClient.java"
         ]
       ],
       [
@@ -138,6 +331,113 @@
         [
           "Timeout",
           "Resolve or retry using the same payout ID"
+        ]
+      ]
+    ]
+  ],
+  "15": [
+    "Reconcile expected and observed token supply",
+    "The evaluator compares expected supply from verified activity with the value read from the contract.",
+    [
+      [
+        "Inputs to the comparison",
+        [
+          "Verified mints",
+          "Issued units"
+        ],
+        [
+          "Indexed burns",
+          "Redeemed units"
+        ],
+        [
+          "Contract totalSupply",
+          "Observed supply"
+        ],
+        [
+          "Reconciliation report",
+          "Records the comparison"
+        ]
+      ]
+    ]
+  ],
+  "16": [
+    "Audit one transaction across three records",
+    "An aggregate can agree while individual transactions disagree. The auditor matches each operation on identity and evidence.",
+    [
+      [
+        "Inputs to the comparison",
+        [
+          "Bridge journal",
+          "Settlement and expected values"
+        ],
+        [
+          "Bank interface",
+          "Independent ledger postings"
+        ],
+        [
+          "Canonical chain",
+          "Receipts and token events"
+        ],
+        [
+          "Audit store",
+          "Persists findings"
+        ]
+      ]
+    ]
+  ],
+  "18": [
+    "Admit work before starting a virtual thread",
+    "The admission limit protects a downstream dependency when contention grows.",
+    [
+      [
+        "Work admission",
+        [
+          "Scheduled work",
+          "Requests capacity"
+        ],
+        [
+          "Semaphore",
+          "Tries to acquire a permit"
+        ],
+        [
+          "Admitted task",
+          "Runs on a virtual thread"
+        ]
+      ],
+      [
+        "Delivery outcome",
+        [
+          "Permit available",
+          "Run the task and release the permit"
+        ],
+        [
+          "All permits in use",
+          "Return immediately so the worker can try later"
+        ]
+      ]
+    ]
+  ],
+  "19": [
+    "Handle a temporarily failing dependency",
+    "The durable work record lets a later attempt start with the same obligation.",
+    [
+      [
+        "Call path",
+        [
+          "Work dispatcher",
+          "Starts with a saved operation"
+        ],
+        [
+          "Dependency executor",
+          "Applies limits and deadlines"
+        ],
+        [
+          "Dependency",
+          "Returns a result or fails"
+        ],
+        [
+          "Journal",
+          "Keeps unresolved work recoverable"
         ]
       ]
     ]
@@ -158,7 +458,8 @@
         ],
         [
           "Bridge deployment",
-          "Three replaceable worker pods"
+          "Three replaceable worker pods",
+          "/30-applications.yaml"
         ],
         [
           "Besu",
@@ -169,11 +470,70 @@
         "Bridge state",
         [
           "Bridge pods",
-          "Claim work and reserve nonces"
+          "Claim work and reserve nonces",
+          "/ClusterWorkers.java"
         ],
         [
           "Shared bridge PostgreSQL",
-          "Persists the journal and coordination state"
+          "Persists the journal and coordination state",
+          "/postgres.template.yaml"
+        ]
+      ]
+    ]
+  ],
+  "22": [
+    "Follow a signal from code to dashboard",
+    "Correlation context helps trace a request across services. Prometheus metrics show the aggregate system behavior.",
+    [
+      [
+        "Metrics path",
+        [
+          "Java services",
+          "Expose metric samples"
+        ],
+        [
+          "Prometheus",
+          "Scrapes and keeps time series"
+        ],
+        [
+          "Grafana",
+          "Runs the dashboard queries"
+        ]
+      ],
+      [
+        "Trace path",
+        [
+          "Java services",
+          "Emit tracing context"
+        ],
+        [
+          "OpenTelemetry collector",
+          "Receives and processes signals"
+        ]
+      ]
+    ]
+  ],
+  "23": [
+    "Keep credentials at their own boundaries",
+    "The manifests name the credentials a workload needs. The operator provisions values outside Git.",
+    [
+      [
+        "Inputs to the comparison",
+        [
+          "Database roles",
+          "Restrict SQL permissions"
+        ],
+        [
+          "Kafka TLS",
+          "Controls the broker connection"
+        ],
+        [
+          "Management access",
+          "Separates operator endpoints"
+        ],
+        [
+          "Workload manifests",
+          "Refer to the provisioned credentials"
         ]
       ]
     ]
@@ -283,6 +643,31 @@
         [
           "Audit",
           "Matches the three views by identity and amount"
+        ]
+      ]
+    ]
+  ],
+  "finish": [
+    "Verify the full round trip",
+    "Each service produces its own evidence, including the final bank ledger debit.",
+    [
+      [
+        "From deposit to payout",
+        [
+          "Bank simulator",
+          "Accepts the simulated deposit"
+        ],
+        [
+          "Java bridge",
+          "Verifies the mint"
+        ],
+        [
+          "Besu and the holder",
+          "Record issuance and burn"
+        ],
+        [
+          "Bank ledger",
+          "Records exactly one payout debit"
         ]
       ]
     ]

@@ -26,14 +26,9 @@ main{max-width:1020px;padding:2.5rem clamp(1.1rem,4vw,3.8rem) 4rem;min-width:0}h
   border-radius: 11px;
   background: var(--white);
 }
-.file-heading h3 { font: 700 .94rem/1.45 var(--body); overflow-wrap: anywhere; }
 .file-action { color: var(--muted); font-size: .8rem; }
-.file-try { padding: .65rem .8rem; background: var(--wash); border-radius: 7px; margin-bottom: .65rem; }
-.file-try strong, .file-explanation strong { display: block; }
 .file-setup { margin: .55rem 0; font-size: .9rem; }
-.file-explanation p { margin: .55rem 0; }
 .file-later { font-size: .92rem; }
-.work-transition h3, .milestone h3 { margin-top: 1.5rem; }
 .milestone {
   margin: 1.35rem 0;
   padding: 1rem 1.15rem .25rem;
@@ -44,11 +39,11 @@ main{max-width:1020px;padding:2.5rem clamp(1.1rem,4vw,3.8rem) 4rem;min-width:0}h
 .identity-list dt { font-weight: 700; }
 .identity-list dd { margin: .15rem 0 .8rem; }
 .architecture {
-  background: var(--wash);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  margin: 1.35rem 0;
-  padding: 1rem 1.15rem;
+  background: #edf5ee;
+  border: 1px solid #a6c3af;
+  border-left: 4px solid var(--accent);
+  margin: 1.5rem 0;
+  padding: clamp(.85rem, 2vw, 1.4rem);
 }
 .architecture h2 { margin: 0 0 .85rem; }
 .architecture h3 { font: 700 .89rem var(--body); margin: .75rem 0 .35rem; }
@@ -103,3 +98,44 @@ main{max-width:1020px;padding:2.5rem clamp(1.1rem,4vw,3.8rem) 4rem;min-width:0}h
   .architecture li + li::before { content: "↓" / ""; top: auto; right: auto; bottom: calc(100% + .02rem); }
   .architecture-branches li + li::before { content: none; }
 }
+
+.build-phase {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 1.25rem 0;
+  padding: clamp(.85rem, 2vw, 1.4rem);
+}
+.build-phase > h3 { margin-bottom: .4rem; }
+.phase-intro { margin: 0 0 1rem; max-width: 68ch; }
+.build-phase .file-step {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  margin: .9rem 0 0;
+  padding: .9rem 0 0;
+}
+.file-heading h4 {
+  font: 700 .94rem/1.45 var(--body);
+  overflow-wrap: anywhere;
+  margin: .2rem 0 .4rem;
+}
+.starter-note { margin: 1rem 0 .4rem; }
+.file-explanation { color: var(--muted); }
+.file-explanation p { margin: .4rem 0 .65rem; }
+.direct-edit { margin: .65rem 0 .2rem; font-weight: 600; }
+.architecture-label {
+  margin: 0 0 .2rem;
+  color: #185845;
+  font-size: .79rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.architecture li {
+  border-color: #a5bfb0;
+  color: var(--ink);
+}
+.architecture li strong { display: block; line-height: 1.25; margin-bottom: .25rem; }
+.architecture li + li::before { font-weight: 700; font-size: 1.08rem; }
+#architecture, .build-phase { scroll-margin-top: 1rem; }

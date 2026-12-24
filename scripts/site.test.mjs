@@ -113,13 +113,13 @@ test('Kubernetes and recovery lessons ship their runnable launcher', () => {
 
 test('Lesson 1 distinguishes Spring starter output from new wUSD files', () => {
   const html = read('lesson-1.html')
-  const summary = path => html.split('<section class="file-step"').find(section => section.includes('data-source-path="' + path + '"')).split('</h3>')[0]
-  assert.match(summary('bridge-service/build.gradle'), /Replace starter file/)
-  assert.match(summary('bridge-service/gradle/wrapper/gradle-wrapper.jar'), /Verify starter file/)
+  const summary = path => html.split('<section class="file-step"').find(section => section.includes('data-source-path="' + path + '"')).split('</h4>')[0]
+  assert.match(summary('bridge-service/build.gradle'), /Edit starter file/)
+  assert.match(summary('bridge-service/gradle/wrapper/gradle-wrapper.jar'), /Keep starter file/)
   assert.match(summary('bridge-service/src/main/java/com/mm/wusd/bridge/api/HelloController.java'), /<span class="file-action">Create<\/span>/)
 })
 
-test('review follows build and verification, and file solutions follow the attempt', () => {
+test('review follows verification and files stay in explained build sections', () => {
   for (const id of [...lessons.map(lesson => lesson[0]), 'finish']) {
     const html = read(pageFor(id))
     const verify = html.indexOf('id="verify"')
@@ -131,12 +131,15 @@ test('review follows build and verification, and file solutions follow the attem
     for (const match of html.matchAll(/<section class="file-step" id="([^"]+)">([\s\S]*?)<\/section>/g)) {
       const [, anchor, section] = match
       assert.ok(html.includes('href="#' + anchor + '"'), anchor)
-      assert.match(section, /What to notice/)
-      assert.match(section, /How it fits/)
-      if (section.includes('data-source-path')) {
-        assert.match(section, /class="file-try"[\s\S]+<details class="panel source-file" data-source-path/)
-        assert.ok(section.indexOf('data-source-path') < section.indexOf('What to notice'), anchor)
-      }
+      assert.match(section, /class="file-explanation"><p>(?:<code>)?[^<]+/)
+      assert.doesNotMatch(section, /class="file-try"/)
+    }
+    const phases = [...html.matchAll(/<section class="build-phase" id="([^"]+)"><h3>[^<]+<\/h3><p class="phase-intro">[^<]+<\/p>/g)]
+    assert.ok(phases.length, id)
+    for (const [, anchor] of phases) assert.ok(html.includes('href="#' + anchor + '"'), anchor)
+    if (id !== 'finish') {
+      const diagram = html.indexOf('data-architecture id="architecture"')
+      if (diagram >= 0) assert.ok(diagram < html.indexOf('id="build"'), id)
     }
   }
 })
@@ -150,7 +153,7 @@ test('first run precedes support files and burn architecture introduces separate
   assert.doesNotMatch(first.match(/<figure class="architecture"[^]*?<\/figure>/)[0], /PostgreSQL/)
   assert.match(first, /<details class="panel"><summary>Optional Git setup/)
   const burn = read('lesson-14.html')
-  assert.match(burn, /<figure class="architecture" data-architecture>/)
+  assert.match(burn, /<figure class="architecture" data-architecture id="architecture">/)
   assert.match(burn, /<dt>Burn ID<\/dt>[\s\S]*<dt>Event location<\/dt>[\s\S]*<dt>Payout ID<\/dt>/)
   assert.match(burn, /Lesson 16\.1 builds that banking side/)
 })
@@ -213,4 +216,25 @@ test('ordinary optional Git saves include earlier lesson files and known removal
   assert.ok(html.includes('HelloController.java'))
   assert.ok(html.includes('git add -u --'))
   assert.ok(!html.includes('/disaster-recovery/'))
+})
+
+test('starter boilerplate is grouped and small changes are visible without opening a file panel', () => {
+  const first = read('lesson-1.html')
+  for (const [path, fragment] of [
+    ['bridge-service/build.gradle', '<span>Gradle</span>'],
+    ['bridge-service/gradle/wrapper/gradle-wrapper.properties', '<span>Properties</span>']
+  ]) {
+    const section = first.split('<section class="file-step"').find(part => part.includes('data-source-path="' + path + '"'))
+    assert.ok(section.indexOf(fragment) >= 0 && section.indexOf(fragment) < section.indexOf('<details'), path)
+  }
+  const retained = first.split('class="panel support-files starter-files"')[1].split('class="build-phase"')[0]
+  assert.match(retained, /bridge-service\/gradlew/)
+  assert.match(retained, /BridgeServiceApplication.java/)
+  assert.match(first, /<div class="source-file" data-source-path="[^"]+\/HelloController.java"/)
+  assert.match(read('lesson-12.html'), /<div class="source-file" data-source-path="contracts\/foundry.toml"/)
+  for (const id of ['1','2','6','10','12','14','16.1','19','21','22','24','finish']) {
+    const page = read(pageFor(id))
+    assert.match(page, /<figure class="architecture" data-architecture id="architecture">/)
+    assert.ok(page.indexOf('id="architecture"') < page.indexOf(id === 'finish' ? 'id="final-files"' : 'id="build"'))
+  }
 })

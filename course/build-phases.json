@@ -1,0 +1,299 @@
+{
+  "1": [
+    [
+      "Pin the build tools",
+      "Spring Initializr already supplied the build. Change the Spring Boot and Gradle versions to match the course and leave the other settings in place."
+    ],
+    [
+      "Start the app and add a route",
+      "The generated application class starts Spring. The YAML supplies its settings. Add one GET route in the controller, then call it alongside the health endpoint from Actuator.",
+      "application.yml"
+    ],
+    [
+      "Prove the first response and prepare for deposits",
+      "The controller test pins the response shape. The amount helper gives the next lesson a way to represent money in base units without rounding.",
+      "HelloControllerTest.java"
+    ]
+  ],
+  "2": [
+    [
+      "Decide what a valid deposit contains",
+      "Follow the amount from the incoming request into the domain object. Put storage behind a repository interface so the workflow can start in memory."
+    ],
+    [
+      "Expose the workflow over HTTP",
+      "The controller hands valid input to the service and maps the result to the response. The error handler translates failures into HTTP responses.",
+      "DepositService.java"
+    ]
+  ],
+  "3": [
+    [
+      "Create the database boundary",
+      "Start by defining the PostgreSQL service and the first migration. Flyway runs that migration before the repository sends SQL."
+    ],
+    [
+      "Move deposit writes into PostgreSQL",
+      "JDBC implements the same repository contract. Follow the deposit from the existing service into a row, then repeat the request after restarting the processes.",
+      "JdbcDepositRepository.java"
+    ]
+  ],
+  "4": [
+    [
+      "Define when a retry agrees",
+      "Fingerprint the same business payload the same way and put uniqueness and state rules in the database."
+    ],
+    [
+      "Return the correct outcome to the caller",
+      "The repository and service distinguish a repeat from a conflicting change. Trace how that result becomes an HTTP response without losing the original deposit.",
+      "DepositService.java"
+    ]
+  ],
+  "5": [
+    [
+      "Check values and HTTP independently",
+      "Start with what the caller should observe when amounts or requests are invalid. Verify those cases without depending on a real broker."
+    ],
+    [
+      "Prove the database guarantees",
+      "Use the real PostgreSQL integration tests to see what happens when requests race or a transaction fails partway through.",
+      "PostgresIntegrationTest"
+    ]
+  ],
+  "6": [
+    [
+      "Give the deposit an event format",
+      "The producer and consumer need one message contract. Start Kafka alongside the database and configure the Java service to use the broker."
+    ],
+    [
+      "Send a deposit through the broker",
+      "The demo HTTP route publishes and returns first. The consumer then calls the deposit workflow, where PostgreSQL records the result.",
+      "FiatDepositProducer.java"
+    ]
+  ],
+  "7": [
+    [
+      "Record delivery inside the deposit transaction",
+      "Use the inbox to recognize the same Kafka topic, partition and offset. A new record may still be a repeat of the same business deposit."
+    ],
+    [
+      "Decide what Kafka should do after a failure",
+      "Tie inbox processing to the listener acknowledgment. The error handler deals with records that still fail after retries.",
+      "FiatDepositConsumer.java"
+    ]
+  ],
+  "8": [
+    [
+      "Make transaction boundaries observable",
+      "A call through the Spring proxy can join or open a transaction. Follow the probe services to see where those boundaries actually occur."
+    ],
+    [
+      "Watch the database and pool in tests",
+      "The tests contrast rollback behavior and check that the connection pool recovers its borrowed connections.",
+      "TransactionBehaviorIntegrationTest.java"
+    ]
+  ],
+  "9": [
+    [
+      "Store work before it can run",
+      "The migration and repository define a durable outbox job, including its claim and lease. The deposit path creates that work alongside its local state."
+    ],
+    [
+      "Let a replaceable worker claim the job",
+      "The worker reads the saved job, hands it to the handler and records the result. The scheduler picks up later work without reprocessing the original request.",
+      "MintOutboxWorker.java"
+    ]
+  ],
+  "10": [
+    [
+      "Read the chain through one client",
+      "Start with the RPC boundary so the journal can distinguish an observed chain result from a submitted transaction."
+    ],
+    [
+      "Keep signed attempts and check receipts",
+      "The probe uses the signer and journal to save a transaction attempt, then consults Besu for its outcome. Use a disposable chain for the lab.",
+      "PreparedTransaction.java"
+    ]
+  ],
+  "11": [
+    [
+      "Reserve a nonce durably",
+      "Give each signer a shared allocation record. A reservation gives the next signing step a specific nonce and a durable place to recover it."
+    ],
+    [
+      "Recover an interrupted attempt",
+      "Sign and save the attempt before broadcasting. The broadcaster and reconciler use persisted state to decide what to do after a restart.",
+      "SignedAttempt.java"
+    ]
+  ],
+  "12": [
+    [
+      "Build and test the token",
+      "Foundry supplies the project skeleton. Apply the compiler settings, then define the contract’s minting behavior and exercise it in Solidity tests."
+    ],
+    [
+      "Connect the Java bridge to the mint",
+      "Store the intended recipient and amount, then connect the ABI, signer, event decoder and verifier. Each checks a different part of the path from deposit to settlement.",
+      "V8__"
+    ]
+  ],
+  "13": [
+    [
+      "Finalize the mint in a recoverable way",
+      "The recovery worker starts from the signed attempt and checks the chain. Finalization is guarded so another worker cannot also complete the same intent."
+    ],
+    [
+      "Deliver the verified mint to the bank boundary",
+      "Keep the settlement notice durable and send it through the client. The notice worker can retry it after a lost response.",
+      "CoreBankingNoticeRepository.java"
+    ]
+  ],
+  "14": [
+    [
+      "Add the on-chain burn",
+      "First give the holder a redemption operation and event. The token supply changes here. The bank transfer happens later."
+    ],
+    [
+      "Index chain evidence and save progress",
+      "The scan cursor says where to resume. The event identity keeps another scan of the same log from opening a second obligation.",
+      "V10__burn_index_and_payout.sql"
+    ],
+    [
+      "Recheck the burn and send the obligation",
+      "The worker verifies the saved evidence before the bank call and reuses a stable payout identity if the response is lost.",
+      "BurnChainVerifier.java"
+    ]
+  ],
+  "15": [
+    [
+      "Define the reconciliation evidence",
+      "Specify how local records and chain supply are read. Use a consistent view of the verified mints and indexed burns before comparing them with the chain."
+    ],
+    [
+      "Evaluate differences and save a report",
+      "The evaluator compares the figures. The service and command expose the report without silently changing a ledger.",
+      "ReconciliationEvaluator.java"
+    ]
+  ],
+  "16": [
+    [
+      "Read the bank and the chain independently",
+      "Define the evidence each source can supply. The Java readers gather facts without assuming that an acknowledgment from one side proves the other."
+    ],
+    [
+      "Audit individual operations",
+      "The auditor matches evidence by identity, records discrepancies and persists the run for inspection.",
+      "TransactionAuditor.java"
+    ]
+  ],
+  "17": [
+    [
+      "Store the incident and its evidence",
+      "Bind the case to an identity and give its evidence a durable home before introducing the actions operators can take."
+    ],
+    [
+      "Move an incident through reviewed states",
+      "The service, gateway and executor apply explicit transitions. Trace the links from a proposal to authorization and execution.",
+      "RemediationGateway.java"
+    ]
+  ],
+  "18": [
+    [
+      "Decide which work can enter",
+      "Set limits for each workload and use the bounded executor to admit or reject a task. Admission is decided before execution."
+    ],
+    [
+      "Connect the limit to application work",
+      "Wire the executors into the application so scheduled jobs respect their workload limit. The hands-on Java exercise illustrates concurrent evidence collection.",
+      "WorkloadExecutors.java"
+    ]
+  ],
+  "19": [
+    [
+      "Define a failure and its time budget",
+      "Classify dependency failures and set deadlines so the application can make a consistent decision about handling each result."
+    ],
+    [
+      "Apply policies where work is dispatched",
+      "The executor and dispatcher connect those rules to actual dependency calls. Durable work can be handled again after a recoverable failure.",
+      "ResilienceConfiguration.java"
+    ]
+  ],
+  "20": [
+    [
+      "Set up a repeatable performance experiment",
+      "Start by deciding what to record. The load and measurement files exercise a disposable system and capture evidence from its separate boundaries. The JFR exercise profiles a local Java process."
+    ]
+  ],
+  "21": [
+    [
+      "Bring up dependencies and prepare the schema",
+      "Start with the namespace, database and dependency workloads. The migration job prepares the bridge schema before application workers use it."
+    ],
+    [
+      "Run, isolate and scale the workers",
+      "The bridge replicas share coordination state. Policies control their connections, the audit CronJob reads independently, and the HPA changes replica count.",
+      "ClusterWorkers.java"
+    ]
+  ],
+  "22": [
+    [
+      "Emit evidence from the application",
+      "Trace and telemetry code attach context where requests cross service boundaries. Metric samplers expose measures of backlog and execution."
+    ],
+    [
+      "Collect and display the evidence",
+      "The collector and Prometheus move telemetry into a form the dashboards can query. Inspect the expressions to see what each panel actually measures.",
+      "otel-collector.yaml"
+    ]
+  ],
+  "23": [
+    [
+      "Limit what each identity can do",
+      "Give application and management interfaces explicit boundaries and use separate database roles. Each caller gets only the access its role needs."
+    ],
+    [
+      "Wire secure connections and verify references",
+      "TLS and workload configuration refer to credentials provisioned outside source control. Inspect the names and references before deploying the security overlay.",
+      "prepare-kafka-tls.sh"
+    ]
+  ],
+  "24": [
+    [
+      "Check that the source can be fenced",
+      "The two readiness queries list unsettled obligations or conflicting state before the recovery tool captures data."
+    ],
+    [
+      "Seal, restore and compare one checkpoint",
+      "The recovery CLI moves the backed-up volumes and checks evidence after restore. Exercise the validation tests before returning to the live cluster lab.",
+      "dr.py"
+    ]
+  ],
+  "16.1": [
+    [
+      "Build the simulator’s ledger",
+      "The simulator owns bank postings. Put its tables and business identities in place, then implement deposits and their transactional outbox."
+    ],
+    [
+      "Publish events and expose evidence",
+      "The publisher forwards the saved event to Kafka. The simulator’s HTTP boundary exposes the operation and the evidence that later audits will compare.",
+      "BankOutboxPublisher.java"
+    ]
+  ],
+  "16.2": [
+    [
+      "Assemble the test environment",
+      "Bring up the dependency fixtures and their network so the test can identify services, control faults and wait for readiness."
+    ],
+    [
+      "Exercise the service boundaries",
+      "Start the built Java processes and run the integration suites against the disposable infrastructure. The assertions belong to bank ledger and message-delivery outcomes.",
+      "ApplicationProcess.java"
+    ]
+  ],
+  "finish": [
+    [
+      "Prepare and run one complete rehearsal",
+      "The doctor checks your tools, setup restores the pinned dependencies, and the rehearsal drives a simulated deposit through mint, burn and payout. The accompanying runbooks document how to operate that finished build."
+    ]
+  ]
+}

@@ -14,6 +14,7 @@ const stages = read('course/stages.json')
 const practiceByLesson = read('course/practice.json')
 const reviews = read('course/review.json')
 const plans = read('course/teaching-plan.json')
+const buildPhases = read('course/build-phases.json')
 const authored = read('course/file-notes.json')
 const architecture = read('course/architecture.json')
 const snapshot = {}
@@ -68,14 +69,20 @@ const firstCheck = '<section id="first-check" class="milestone"><h3>Run the firs
   + '<p>Start Spring Boot in one terminal, then run the two requests from another. The hello route should return JSON with <code>RUNNING</code>. Actuator health should return <code>UP</code>. Stop the service with Ctrl+C before finishing the test and reference files.</p>'
   + block('(cd bridge-service && bash ./gradlew bootRun)', 'Bash · Terminal 1')
   + block('cd ~/wusd-course/wusd-lab\ncurl -fsS http://localhost:8080/api/v1/hello\necho\ncurl -fsS http://localhost:8080/actuator/health', 'Bash · Terminal 2')
-  + '</section><h3>Add a test for the first behavior</h3><p>The browser-facing behavior now works. Save it with a test so that future edits can check the same endpoint automatically.</p>'
+  + '</section>'
 const lessonLink = id => link(pathFor(id), 'Lesson ' + id + ' · ' + lessons.find(row => row[0] === id)[2])
 function renderLessonSource(id, checkpoint, starterFiles) {
   for (const file of checkpoint.files) seenPaths.add(file.path)
   buildScope(snapshot, checkpoint.files)
   return renderSource(id, checkpoint, blobs, {
-    ...sourceOptions, snapshot, seenPaths, authored, plan: plans[id], lessonLink, firstCheck
+    ...sourceOptions, snapshot, seenPaths, authored, plan: plans[id], phases: buildPhases[id], lessonLink, firstCheck
   }, starterFiles)
+}
+function showLessonArchitecture(id, checkpoint) {
+  return architectureDiagram(architecture[id], escape, suffix => {
+    const index = checkpoint.files.findIndex(file => file.path.endsWith(suffix))
+    return index < 0 ? null : '#file-' + (index + 1)
+  })
 }
 const burnIdentities = '<h2>Three identities to keep separate</h2><dl class="identity-list">'
   + '<dt>Burn ID</dt><dd>The contract records the holder and amount under this ID. A replay cannot burn those tokens a second time.</dd>'
@@ -87,7 +94,7 @@ function lessonOutline(source, id) {
     : '<li><a href="#build">Build steps</a></li>' + (id === '1' ? '<li><a href="#first-check">First run</a></li>' : '')
       + '<li><a href="#verify">Verify</a></li><li><a href="#review">Review</a></li>'
   return '<aside class="lesson-outline"><details><summary>In this lesson</summary><nav aria-label="In this lesson"><ul>'
-    + links + '</ul><h2>Files</h2><ol>' + source.navigation + '</ol></nav></details></aside>'
+    + (architecture[id] ? '<li><a href="#architecture">Architecture</a></li>' : '') + links + source.sections + '</ul><h2>Files</h2><ol>' + source.navigation + '</ol></nav></details></aside>'
 }
 function checkpointBlock(stage, message, tag) {
   return '<details class="panel git-checkpoint"><summary>Optional Git commands</summary><p>Save the complete project at this lesson, including work from earlier lessons where you skipped Git. Check the staged summary. Keep local credentials and generated data outside Git.</p>'
@@ -115,7 +122,7 @@ write('index.html', page('Start here', '<div class="hero"><div class="kicker">A 
   + '<h2>How to follow along</h2><p>Use Bash and Java 25. On Windows, run the labs in Ubuntu under WSL. Each lesson shows every file you add or replace, where it belongs, how to verify your work, and how to save a checkpoint with Git if you use it.</p></section>'
   + '<h2>Course map</h2><div class="cards">' + stageCards + '</div>'))
 for (const [index, row] of lessons.entries()) {
-  const [id,, title, concept, build, check, evidence, question, a, b, c, answer, explanation] = row
+  const [id,, title, concept,, check, evidence, question, a, b, c, answer, explanation] = row
   const checkpoint = checkpoints[id]
   const stage = stageFor(id)
   const scaffold = scaffolds[id]
@@ -140,9 +147,9 @@ for (const [index, row] of lessons.entries()) {
   const after = index + 1 === lessons.length ? 'finish.html' : pathFor(lessons[index + 1][0])
   const content = '<div class="kicker">Stage ' + stage + ' · Lesson ' + id + '</div><h1>' + escape(title) + '</h1>'
     + '<h2>What you’ll build</h2><p>' + escape(plans[id][0]) + '</p>'
-    + architectureDiagram(architecture[id], escape) + (id === '14' ? burnIdentities : '')
+    + showLessonArchitecture(id, checkpoint) + (id === '14' ? burnIdentities : '')
     + (id === '1' ? '' : '<h2>What you need to know</h2><p>' + escape(concept) + '</p>')
-    + '<h2 id="build">Build it in wUSD</h2>' + (id === '1' ? '' : '<p>Use <code>~/wusd-course/wusd-lab</code> as the project root for the file paths and checks below.</p><p>' + escape(build) + '</p>') + migrationNote + practice
+    + '<h2 id="build">Build it in wUSD</h2>' + (id === '1' ? '' : '<p>Use <code>~/wusd-course/wusd-lab</code> as the project root for the file paths and checks below.</p>') + migrationNote + practice
     + (id === '21' || id === '24'
       ? '<p>' + link('kubernetes-lab.html#prepare-lab', 'Check the Kubernetes lab prerequisites') + '</p>' + verifyBlock + labBlock
         + '<p>' + link('kubernetes-lab.html', 'Kubernetes and recovery lab notes') + '</p>'
@@ -159,6 +166,7 @@ for (const [index, row] of lessons.entries()) {
 }
 const finalSource = renderLessonSource('finish', checkpoints.finish)
 write('finish.html', page('Run the finished demo', '<h1>Run the finished demo</h1><p>Review and apply the final fixes and runbook updates after Lesson 24. Use <code>~/wusd-course/wusd-lab</code> as the project root for the paths and commands below.</p>'
+  + architectureDiagram(architecture.finish, escape)
   + '<h2 id="final-files">Write the final files</h2>' + finalSource.fileIndex + finalSource.content
   + '<h2>Save your checkpoint</h2><p>The Kubernetes lab uses your finished Git tag. Create the tag if you plan to run the Kubernetes lab. The Finish checkpoint also works if you skipped earlier Git saves. Run the local rehearsal below.</p>'
   + checkpointBlock(gitSetup + '\n' + finalSource.stage, 'Finish the wUSD tutorial', 'wusd-course-finished') + '<h2 id="verify">Prepare the local rehearsal</h2>'
