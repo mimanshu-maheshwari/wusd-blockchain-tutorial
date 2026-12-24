@@ -17,8 +17,7 @@ const plans = read('course/teaching-plan.json')
 const authored = read('course/file-notes.json')
 const architecture = read('course/architecture.json')
 const snapshot = {}
-const coursePaths = new Set([...lessons.map(([id]) => id), 'finish']
-  .flatMap(id => checkpoints[id].files.map(file => file.path)))
+const seenPaths = new Set()
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const pathFor = id => 'lesson-' + id.replace('.', '-') + '.html'
@@ -64,6 +63,7 @@ write('labs/StructuredConcurrencyLab.java', blobs[checkpoints.structuredConcurre
 const createLabTools = block('mkdir -p ~/wusd-course/lab-tools')
 const setup = 'mkdir -p ~/wusd-course/wusd-lab\ncd ~/wusd-course/wusd-lab'
 const gitSetup = 'git init\ngit config --get user.name || git config user.name "wUSD Learner"\ngit config --get user.email || git config user.email learner@example.invalid'
+const ignoreFoundryLibraries = "IGNORE=$(git rev-parse --git-path info/exclude)\ngrep -Fxq /contracts/lib/ \"$IGNORE\" || printf \"\\n/contracts/lib/\\n\" >>\"$IGNORE\""
 const firstCheck = '<section id="first-check" class="milestone"><h3>Run the first version</h3>'
   + '<p>Start Spring Boot in one terminal, then run the two requests from another. The hello route should return JSON with <code>RUNNING</code>. Actuator health should return <code>UP</code>. Stop the service with Ctrl+C before finishing the test and reference files.</p>'
   + block('(cd bridge-service && bash ./gradlew bootRun)', 'Bash · Terminal 1')
@@ -71,9 +71,10 @@ const firstCheck = '<section id="first-check" class="milestone"><h3>Run the firs
   + '</section><h3>Add a test for the first behavior</h3><p>The browser-facing behavior now works. Save it with a test so that future edits can check the same endpoint automatically.</p>'
 const lessonLink = id => link(pathFor(id), 'Lesson ' + id + ' · ' + lessons.find(row => row[0] === id)[2])
 function renderLessonSource(id, checkpoint, starterFiles) {
+  for (const file of checkpoint.files) seenPaths.add(file.path)
   buildScope(snapshot, checkpoint.files)
   return renderSource(id, checkpoint, blobs, {
-    ...sourceOptions, snapshot, coursePaths, authored, plan: plans[id], lessonLink, firstCheck
+    ...sourceOptions, snapshot, seenPaths, authored, plan: plans[id], lessonLink, firstCheck
   }, starterFiles)
 }
 const burnIdentities = '<h2>Three identities to keep separate</h2><dl class="identity-list">'
@@ -89,7 +90,7 @@ function lessonOutline(source, id) {
     + links + '</ul><h2>Files</h2><ol>' + source.navigation + '</ol></nav></details></aside>'
 }
 function checkpointBlock(stage, message, tag) {
-  return '<details class="panel git-checkpoint"><summary>Optional Git commands</summary><p>Stage the lesson files and check the summary. Keep local credentials and generated data outside Git.</p>'
+  return '<details class="panel git-checkpoint"><summary>Optional Git commands</summary><p>Save the complete project at this lesson, including work from earlier lessons where you skipped Git. Check the staged summary. Keep local credentials and generated data outside Git.</p>'
     + block('(set -e\n' + stage + '\ngit diff --cached --stat\ngit commit -m "' + message + '"\ngit tag ' + tag + '\n)') + '</details>'
 }
 function quiz(id, number, question, answers, correct, explanation) {
@@ -145,9 +146,9 @@ for (const [index, row] of lessons.entries()) {
     + (id === '21' || id === '24'
       ? '<p>' + link('kubernetes-lab.html#prepare-lab', 'Check the Kubernetes lab prerequisites') + '</p>' + verifyBlock + labBlock
         + '<p>' + link('kubernetes-lab.html', 'Kubernetes and recovery lab notes') + '</p>'
-      : labBlock + verifyBlock)
+      : id === '16.2' ? verifyBlock + labBlock : labBlock + verifyBlock)
     + (stage >= 5 ? '<p>See the ' + link('finish.html#final-files', 'final runbook files') + ' for environment prerequisites and live commands.</p>' : '')
-    + '<h2 id="checkpoint">Save your checkpoint</h2>' + checkpointBlock(source.stage, 'Complete wUSD lesson ' + id, 'wusd-lesson-' + id)
+    + '<h2 id="checkpoint">Save your checkpoint</h2>' + checkpointBlock([gitSetup, ...(['12', '13'].includes(id) ? [ignoreFoundryLibraries] : []), source.stage].join('\n'), 'Complete wUSD lesson ' + id, 'wusd-lesson-' + id)
     + '<h2 id="review">Review exercise</h2><p>Trace the behavior you just verified through the files that implement it.</p>'
     + quiz(id, 1, question, [a, b, c], answer, explanation)
     + quiz(id, 2, reviewQuestion, [reviewA, reviewB, reviewC], reviewAnswer, reviewExplanation)
@@ -185,9 +186,11 @@ const resources = [
 ]
 write('reference.html', page('Lab reference', '<h1>Lab reference</h1><p>Use Bash and Java 25. On Windows, run the labs in Ubuntu under WSL. Start Lesson 1 with Git, curl, unzip, and a full JDK. Add Docker Compose when you reach PostgreSQL and Kafka, and Node.js and Foundry when you reach the chain labs.</p>'
   + block('java -version\njavac -version\ngit --version\n\nunzip -v\n# From Lesson 3\ndocker info\ndocker compose version\n# From Lesson 10\nnode --version\nforge --version\ncast --version')
+  + '<h2>Use a single local Compose lab</h2><p>The source uses fixed container names <code>wusd-postgres</code> and <code>wusd-kafka</code> and loopback ports 5432 and 9092. A second Compose project name does not free those names. If startup reports a conflict, inspect the existing containers and use the original project and compose file that own your lab data, or run the new lab on a separate Docker daemon. Stopping a container keeps its name and data.</p>'
   + '<h2>Development Besu and Foundry</h2><p>From Lesson 10, create a local, single-validator Besu IBFT2 lab using the capstone’s end-to-end genesis fixture. You need Docker, Foundry, jq and OpenSSL. Download the Bash script and genesis template to <code>~/wusd-course/lab-tools</code>. The wallet command prompts for a password and writes an encrypted keystore. The next command prefunds only the public address in the new development genesis.</p>' + createLabTools
-  + block("cd ~/wusd-course\nLAB=\"$HOME/wusd-course/wusd-lab-private\"\nmkdir -p \"$LAB/keystores\"\nchmod 700 \"$LAB\" \"$LAB/keystores\"\ncast wallet new \"$LAB/keystores\" deployer\nFUNDED_ADDRESS=$(cast wallet address --keystore \"$LAB/keystores/deployer\")\nbash lab-tools/besu-dev.sh init \"$LAB/besu\" \"$FUNDED_ADDRESS\"\nbash lab-tools/besu-dev.sh start \"$LAB/besu\"\ncast chain-id --rpc-url http://127.0.0.1:8545\ncast balance \"$FUNDED_ADDRESS\" --rpc-url http://127.0.0.1:8545")
-  + '<p>Expect chain ID 1337 and a positive balance. If the private Besu directory already exists, skip wallet creation and init, then use start. Use stop with the same directory to pause the chain. The genesis, validator key and named Docker volume keep its state available. Never use the lab’s keys on another network.</p>'
+  + block("(set -euo pipefail\ncd ~/wusd-course\nLAB=\"$HOME/wusd-course/wusd-lab-private\"\nmkdir -p \"$LAB/keystores\"\nchmod 700 \"$LAB\" \"$LAB/keystores\"\ncast wallet new \"$LAB/keystores\" deployer\nFUNDED_ADDRESS=$(cast wallet address --keystore \"$LAB/keystores/deployer\")\nbash lab-tools/besu-dev.sh init \"$LAB/besu\" \"$FUNDED_ADDRESS\"\nbash lab-tools/besu-dev.sh start \"$LAB/besu\"\ncast chain-id --rpc-url http://127.0.0.1:8545\ncast balance \"$FUNDED_ADDRESS\" --rpc-url http://127.0.0.1:8545\n)")
+  + '<p>Expect chain ID 1337 and a positive balance. If the private Besu directory already exists, start it from a new Bash session using the command below. Run it with <code>stop</code> instead of <code>start</code> to pause the chain. The genesis, validator key and named Docker volume keep its state available. Keep the lab’s keys on this development network.</p>'
+  + block('bash "$HOME/wusd-course/lab-tools/besu-dev.sh" start "$HOME/wusd-course/wusd-lab-private/besu"')
   + '<p>' + downloadLink('besu-dev.sh', 'Besu lab script') + ' · ' + downloadLink('besu-genesis.json', 'Development genesis template') + '</p>'
   + '<h2>Official documentation and downloads</h2><ul>' + resources.map(([label, url]) => '<li>' + link(url, label) + '</li>').join('') + '</ul>'))
 write('resume.html', page('Pause and resume', '<h1>Pause and resume</h1><h2>Save before leaving</h2><ul>'
@@ -199,8 +202,8 @@ write('resume.html', page('Pause and resume', '<h1>Pause and resume</h1><h2>Save
   + '<h2>Recover a database started with the earlier Lesson 3</h2><p>If Flyway reports V1 applied checksum <code>1822764345</code> and resolved checksum <code>645069571</code>, the two historical V1 files describe the same schema with different formatting. Keep your existing database and override the runtime migration directory with the original V1 plus the current V2 and later files. Leave the versioned source unchanged. Use these commands only for a local database that reports those checksums, and back up PostgreSQL first.</p>'
   + '<p>Save ' + downloadLink('legacy-v1.sql', 'legacy-v1.sql') + ' in <code>~/wusd-course/lab-tools</code>.</p>'
   + block("cd ~/wusd-course/wusd-lab\nLAB=\"$HOME/wusd-course/wusd-lab-private\"\nBOOTSTRAP=\"$LAB/legacy-migrations\"\nmkdir -p \"$BOOTSTRAP\"\nchmod 700 \"$LAB\" \"$BOOTSTRAP\"\ncp bridge-service/src/main/resources/db/migration/V*.sql \"$BOOTSTRAP/\"\ncp ~/wusd-course/lab-tools/legacy-v1.sql \"$BOOTSTRAP/V1__create_mint_operations.sql\"\n# For this existing database only. Repeat the copy after each source checkpoint.\n(cd bridge-service && SPRING_FLYWAY_LOCATIONS=\"filesystem:$BOOTSTRAP\" bash ./gradlew bootRun)")
-  + '<h2>Save a deployment record</h2><p>Record network name, chain ID, genesis block hash, contract address, deployer and role addresses, deployment transaction and block, receipt, source commit, compiler and optimizer settings, constructor arguments, ABI, and runtime bytecode hash. Include explorer verification status if it exists. Keep public metadata apart from credentials.</p>'
-  + block('mkdir -p "$HOME/wusd-lab-records"\ncd ~/wusd-course/wusd-lab\ngit rev-parse HEAD > "$HOME/wusd-lab-records/source-commit.txt"\n# Set RPC_URL and WUSD_ADDRESS from your local saved deployment settings.\ncast chain-id --rpc-url "$RPC_URL" > "$HOME/wusd-lab-records/chain-id.txt"\ncast block 0 --json --rpc-url "$RPC_URL" > "$HOME/wusd-lab-records/genesis.json"\ncast code "$WUSD_ADDRESS" --rpc-url "$RPC_URL" > "$HOME/wusd-lab-records/runtime.hex"\ncast keccak "$(cat "$HOME/wusd-lab-records/runtime.hex")" > "$HOME/wusd-lab-records/runtime-hash.txt"')
+  + '<h2>Resume a saved contract deployment</h2><p>Lessons 12 and 14 save separate records with the address, transaction, receipt, genesis, runtime, ABI, source and build configuration. Start the same Besu lab with its saved state, then load the address from the record. Compare the chain ID, genesis and runtime against the values you saved. Keep this evidence and its deployment configuration apart from wallet credentials. Include the deployer and role addresses, compiler and optimizer settings, source revision, and any explorer verification status when sharing deployment metadata.</p>'
+  + block("(set -euo pipefail\nLAB=\"$HOME/wusd-course/wusd-lab-private\"\nRPC_URL=http://127.0.0.1:8545\n# Use lesson-12-deployment to inspect the original contract.\nRECORD=\"$LAB/lesson-14-deployment\"\nWUSD_ADDRESS=$(jq -er .deployedTo \"$RECORD/deploy.json\")\n[[ $(cast chain-id --rpc-url \"$RPC_URL\") == \"$(cat \"$LAB/besu/chain-id\")\" ]]\n[[ $(cast block 0 --field hash --rpc-url \"$RPC_URL\") == \"$(cat \"$RECORD/genesis-hash\")\" ]]\nRUNTIME=$(cast code \"$WUSD_ADDRESS\" --rpc-url \"$RPC_URL\")\n[[ \"$RUNTIME\" != 0x && $(cast keccak \"$RUNTIME\") == \"$(cat \"$RECORD/runtime-hash\")\" ]]\nprintf \"Saved chain and bytecode match %s\\n\" \"$WUSD_ADDRESS\"\n)")
   + '<h2>Resume safely</h2><ol><li>Open Bash, enter the learner repository and inspect <code>git status</code> and <code>git tag --list</code>. Reload the saved config into each process launcher.</li>'
   + '<li>Start Docker and the existing stacks. Check database readiness, Flyway migrations and Kafka configuration.</li>'
   + '<li>Compare chain ID, genesis identity and the contract bytecode to the saved values. Inspect unresolved receipts and journal records before enabling settlement or sending a replacement operation.</li>'

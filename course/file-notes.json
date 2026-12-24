@@ -349,5 +349,44 @@
     "Decide which demo requests may bypass Kafka when cluster workers are active.",
     "The filter responds with HTTP 403 for demo and direct-deposit POSTs in clustered mode.",
     "The production-shaped ingress reaches the bridge via Kafka; the local demo endpoints are still useful in the single-service labs."
+  ],
+  "3:README.md": [
+    "Follow the supplied reference copy. Create this README now if you skipped the optional copy in Lesson 1.",
+    "This historical README describes the first hello step.",
+    "Use the hands-on blocks on this lesson page to start PostgreSQL and run the current bridge."
+  ],
+  "3:BridgeServiceApplicationTests.java": [
+    "Follow this transitional copy for now.",
+    "The previous Spring smoke test is commented out at this checkpoint. It does not contribute a passing test.",
+    "The repository integration test below exercises the new PostgreSQL boundary."
+  ],
+  "7:HikariPoolSafetyTest.java": [
+    "Follow this placeholder for now.",
+    "This class contains no active test at this checkpoint.",
+    "Lesson 8 exercises pool recovery after transaction activity.",
+    "8"
+  ],
+  "7:TransactionBehaviorIntegrationTest.java": [
+    "Follow this placeholder for now.",
+    "This class contains no active test at this checkpoint.",
+    "Lesson 8 adds assertions for transaction behavior.",
+    "8"
+  ],
+  "12:LiveWusdMintIntegrationTest.java": [
+    "Follow this test scaffold for now.",
+    "The live-mint case is commented out at this checkpoint.",
+    "Lesson 13 enables this test path behind its explicit live-test setting.",
+    "13"
+  ],
+  "12:README.md": [
+    "Follow this copy of the Foundry starter documentation.",
+    "The generated examples assume a generic Foundry project. This checkpoint does not include the Counter deployment script mentioned there.",
+    "Use the hands-on lab on this page to deploy wUSD with your encrypted development keystore."
+  ],
+  "7:TransactionLabServices.java": [
+    "Follow this placeholder for now.",
+    "This file reserves a place for the transaction lab services.",
+    "Lesson 8 adds the service calls whose transaction boundaries the tests cover.",
+    "8"
   ]
 }

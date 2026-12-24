@@ -16,7 +16,7 @@ const headings14 = {
 }
 
 export function renderSource(id, checkpoint, blobs, options, starterFiles = {}) {
-  const { escape, block, write, snapshot, coursePaths, plan, authored, lessonLink, firstCheck } = options
+  const { escape, block, write, snapshot, seenPaths, plan, authored, lessonLink, firstCheck } = options
   const [,, reference] = plan
   const paths = checkpoint.files
   const order = Object.fromEntries(paths.map((file, index) => [file.path, index + 1]))
@@ -77,11 +77,10 @@ export function renderSource(id, checkpoint, blobs, options, starterFiles = {}) 
     + (support.length ? '<details class="panel support-files"><summary>Optional starter documentation</summary>'
       + '<p>Follow these copies if you want the same documentation as the reference project. You can learn about these files separately. They are optional for the Java service and the first checkpoint.</p>'
       + support.map(renderFile).join('') + '</details>' : '')
-  const changed = id === 'finish' ? Object.values(snapshot) : paths.filter(file => file.action !== 'Remove')
-  const optionalInGit = path => optionalSupport(path) || (id === 'finish' && ['README.md', 'bridge-service/HELP.md'].includes(path))
+  const changed = Object.values(snapshot)
+  const optionalInGit = path => ['README.md', 'bridge-service/HELP.md'].includes(path)
   const optionalFiles = changed.filter(({ path }) => optionalInGit(path))
-  const removed = id === 'finish' ? [...coursePaths].filter(path => !snapshot[path])
-    : paths.filter(file => file.action === 'Remove').map(file => file.path)
+  const removed = [...seenPaths].filter(path => !snapshot[path])
   const stage = [
     changed.length ? 'git add -- ' + changed.filter(({ path }) => !optionalInGit(path)).map(({ path }) => quote(path)).join(' \\\n  ') : '',
     ...optionalFiles.map(({ path }) => 'if [ -f ' + quote(path) + ' ]; then git add -- ' + quote(path) + '; fi'),

@@ -16,6 +16,10 @@
   ],
   "12": [
     "Initialize the Solidity module with Foundry before writing the contract. This gives us the project directories and default configuration. Replace the starter README and foundry.toml with the full lesson files below. The offline flag leaves dependency installation to the pinned steps after the file listings.",
-    "forge init --empty --offline --no-git contracts"
+    "forge init --empty --offline --no-git contracts",
+    {
+      "contracts/README.md": "Replace starter file",
+      "contracts/foundry.toml": "Replace starter file"
+    }
   ]
 }

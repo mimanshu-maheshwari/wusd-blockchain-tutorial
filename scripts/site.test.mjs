@@ -181,3 +181,36 @@ test('Kubernetes recovery setup and Finish handle skipped intermediate Git check
     }
   }
 })
+
+
+test('interactive commands account for separate terminals and durable deployment records', () => {
+  for (const id of ['3', '6']) {
+    const html = read(pageFor(id))
+    const blocks = [...html.matchAll(/<span>Bash<\/span>[^]*?<pre><code>([^]*?)<\/code><\/pre>/g)]
+      .map(match => decode(match[1]))
+    const server = blocks.find(command => command.includes('bash ./gradlew bootRun'))
+    assert.ok(server)
+    assert.match(server, /^cd ~\/wusd-course\/wusd-lab/m)
+    assert.doesNotMatch(server, /curl|psql|docker compose/)
+    assert.ok(blocks.some(command => command.includes('curl')))
+  }
+  const rpc = decode(read('lesson-10.html'))
+  assert.ok(rpc.includes('cast block 0 --field hash'))
+  assert.ok(rpc.includes('eth_getTransactionReceipt "$UNKNOWN"'))
+  for (const id of ['12', '14']) {
+    const html = decode(read(pageFor(id)))
+    assert.ok(html.includes('lesson-' + id + '-deployment'))
+    assert.ok(html.includes('mktemp "$RECORD/forge.XXXXXX"'))
+    assert.ok(html.includes('mv -- "$result" "$RECORD/deploy.json"'))
+  }
+  const system = read('lesson-16-2.html')
+  assert.ok(system.indexOf('id="verify"') >= 0 && system.indexOf('id="verify"') < system.indexOf('<h2>Hands-on lab</h2>'))
+})
+
+test('ordinary optional Git saves include earlier lesson files and known removals', () => {
+  const html = decode(read('lesson-14.html').split('class="panel git-checkpoint"')[1].split('</details>')[0])
+  assert.ok(html.includes('git init'))
+  assert.ok(html.includes('HelloController.java'))
+  assert.ok(html.includes('git add -u --'))
+  assert.ok(!html.includes('/disaster-recovery/'))
+})

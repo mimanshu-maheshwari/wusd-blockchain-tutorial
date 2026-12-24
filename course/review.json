@@ -48,12 +48,12 @@
     "The partition is the scope of the Kafka log order."
   ],
   "7": [
-    "What should happen when the same event ID arrives with a different amount?",
-    "Overwrite the inbox entry",
-    "Count it as the same successful deposit",
-    "Treat the mismatched payload as a conflict",
+    "A new Kafka record reuses a deposit ID but changes the amount. How should the bridge handle it?",
+    "Overwrite the first deposit",
+    "Accept it as the same successful retry",
+    "Report a conflict for the changed deposit",
     2,
-    "A repeated identity must describe the same logical event."
+    "Inbox deduplication tracks each Kafka topic, partition, and offset. The deposit ID tracks the business operation, and a retry must preserve its amount."
   ],
   "8": [
     "When will calling a transactional method on the same Spring object commonly bypass transaction advice?",

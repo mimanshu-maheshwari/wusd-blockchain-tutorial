@@ -1,31 +1,113 @@
 {
   "2": [
-    "The in-memory repository filename must match the Java class exactly. Start the app with (cd bridge-service && bash ./gradlew bootRun) in another terminal. Expect HTTP 201 on the first request. Send a negative amount with a new deposit ID and expect HTTP 400. Stop the app with Ctrl+C before moving on.",
-    "# Start bootRun in another Bash terminal before posting.\ncurl -sS -i http://localhost:8080/api/v1/deposits \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"depositId\":\"LESSON-2-001\",\"userId\":\"USER-42\",\"walletAddress\":\"0x1111111111111111111111111111111111111111\",\"amount\":2.50,\"currency\":\"USD\"}'"
+    "Start the service in Terminal 1. In Terminal 2, post a valid deposit and then a different deposit with a negative amount. Expect HTTP 201 and HTTP 400 respectively. Stop the service with Ctrl+C when finished.",
+    [
+      [
+        "Terminal 1 · Start the bridge",
+        "cd ~/wusd-course/wusd-lab\n(cd bridge-service && bash ./gradlew bootRun)"
+      ],
+      [
+        "Terminal 2 · Send a valid deposit",
+        "curl -sS -i http://localhost:8080/api/v1/deposits \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"depositId\":\"LESSON-2-001\",\"userId\":\"USER-42\",\"walletAddress\":\"0x1111111111111111111111111111111111111111\",\"amount\":2.50,\"currency\":\"USD\"}'"
+      ],
+      [
+        "Terminal 2 · Try an invalid amount",
+        "curl -sS -i http://localhost:8080/api/v1/deposits \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"depositId\":\"LESSON-2-NEGATIVE\",\"userId\":\"USER-42\",\"walletAddress\":\"0x1111111111111111111111111111111111111111\",\"amount\":-2.50,\"currency\":\"USD\"}'"
+      ]
+    ]
   ],
   "3": [
-    "Use the same Compose project name each time. Start the app in another Bash session and repeat the Lesson 2 request against this checkpoint. Stop and restart PostgreSQL and the app with the same project and volume. The database keeps the created row, so an identical retry returns HTTP 200.",
-    "docker compose -p wusd-lab -f infrastructure/docker/compose.yaml up -d --wait\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T postgres pg_isready -U wusd -d wusd\n# Separate Bash terminal\n(cd bridge-service && bash ./gradlew bootRun)\n# After startup, inspect Flyway from the first terminal.\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T postgres \\\n  psql -U wusd -d wusd -c \"select version, success from flyway_schema_history order by installed_rank\""
+    "Post the same deposit you used in Lesson 2. This time the bridge writes it to PostgreSQL. Keep the Compose project name and the volume when stopping the service. After restarting, the same request should get HTTP 200 because the row already exists.",
+    [
+      [
+        "Terminal 1 · Start PostgreSQL",
+        "cd ~/wusd-course/wusd-lab\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml up -d --wait\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T postgres pg_isready -U wusd -d wusd"
+      ],
+      [
+        "Terminal 2 · Start the bridge",
+        "cd ~/wusd-course/wusd-lab\n(cd bridge-service && bash ./gradlew bootRun)"
+      ],
+      [
+        "Terminal 1 · Inspect Flyway and post a deposit",
+        "docker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T postgres psql -U wusd -d wusd -c \"select version, success from flyway_schema_history order by installed_rank\"\ncurl -sS -i http://localhost:8080/api/v1/deposits \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"depositId\":\"LESSON-2-001\",\"userId\":\"USER-42\",\"walletAddress\":\"0x1111111111111111111111111111111111111111\",\"amount\":2.50,\"currency\":\"USD\"}'"
+      ],
+      [
+        "Terminal 1 · Restart PostgreSQL",
+        "# First stop bootRun in Terminal 2 with Ctrl+C.\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml stop\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml up -d --wait"
+      ],
+      [
+        "Terminal 1 · Retry from the persisted row",
+        "# Rerun the Terminal 2 startup block, wait for Spring Boot, then send the identical request.\ncurl -sS -i http://localhost:8080/api/v1/deposits \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"depositId\":\"LESSON-2-001\",\"userId\":\"USER-42\",\"walletAddress\":\"0x1111111111111111111111111111111111111111\",\"amount\":2.50,\"currency\":\"USD\"}'"
+      ]
+    ]
   ],
   "6": [
-    "Stop the earlier bridge, then start PostgreSQL and Kafka under the same Compose project. This checkpoint disables Kafka auto-topic creation, so create fiat.deposited.v1 before running the bridge. In another terminal, start bootRun after Kafka answers the topic command. If Kafka is still starting when you create the topic, wait for it to accept connections and rerun the idempotent topic command.",
-    "docker compose -p wusd-lab -f infrastructure/docker/compose.yaml up -d --wait\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T kafka \\\n  /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create \\\n  --if-not-exists --topic fiat.deposited.v1 --partitions 2 --replication-factor 1\n# Terminal 2 after the topic exists\n(cd bridge-service && bash ./gradlew bootRun)\n# Terminal 1 after the API starts\ncurl -sS -i http://localhost:8080/api/v1/demo/fiat-deposits \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"depositId\":\"LESSON-6-001\",\"userId\":\"USER-42\",\"walletAddress\":\"0x1111111111111111111111111111111111111111\",\"amount\":2.50,\"currency\":\"USD\"}'\n# Poll the row after the Kafka consumer processes the event.\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T postgres \\\n  psql -U wusd -d wusd -c \"select deposit_id, status from mint_operations where deposit_id = 'LESSON-6-001'\""
+    "Stop any earlier bridge. Start PostgreSQL and Kafka, create the topic, and then start the bridge. Kafka may need a moment before it accepts the topic command. If that command cannot connect, wait briefly and rerun the first block. The POST queues work, so the row may appear after the response.",
+    [
+      [
+        "Terminal 1 · Start PostgreSQL and create the Kafka topic",
+        "cd ~/wusd-course/wusd-lab\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml up -d --wait\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T kafka \\\n  /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create \\\n  --if-not-exists --topic fiat.deposited.v1 --partitions 2 --replication-factor 1"
+      ],
+      [
+        "Terminal 2 · Start the bridge",
+        "cd ~/wusd-course/wusd-lab\n(cd bridge-service && bash ./gradlew bootRun)"
+      ],
+      [
+        "Terminal 1 · Publish one deposit",
+        "curl -sS -i http://localhost:8080/api/v1/demo/fiat-deposits \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"depositId\":\"LESSON-6-001\",\"userId\":\"USER-42\",\"walletAddress\":\"0x1111111111111111111111111111111111111111\",\"amount\":2.50,\"currency\":\"USD\"}'"
+      ],
+      [
+        "Terminal 1 · Look for the resulting row",
+        "# Repeat this read-only query until LESSON-6-001 appears.\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml exec -T postgres \\\n  psql -U wusd -d wusd -c \"select deposit_id, status from mint_operations where deposit_id = 'LESSON-6-001'\""
+      ],
+      [
+        "Terminal 1 · Stop the lab",
+        "# First stop bootRun in Terminal 2 with Ctrl+C.\ndocker compose -p wusd-lab -f infrastructure/docker/compose.yaml stop"
+      ]
+    ]
   ],
   "10": [
-    "Create and start the local development chain using Lab reference. These read-only commands need no key. The first genesis prefunds your development account for Lesson 12. Save the funded address and genesis hash.",
-    "RPC_URL=http://localhost:8545\ncast chain-id --rpc-url \"$RPC_URL\"\ncast block-number --rpc-url \"$RPC_URL\"\ncast block 0 --json --rpc-url \"$RPC_URL\" | jq -r .hash"
+    "Start the local development chain using Lab reference. These commands read the chain without a signing key. Save the chain ID and genesis hash alongside the funded address that Besu setup wrote. The unknown receipt request should return null.",
+    "RPC_URL=http://localhost:8545\nLAB=\"$HOME/wusd-course/wusd-lab-private\"\ncast chain-id --rpc-url \"$RPC_URL\" | tee \"$LAB/besu/chain-id\"\ncast block-number --rpc-url \"$RPC_URL\"\ncast block 0 --field hash --rpc-url \"$RPC_URL\" | tee \"$LAB/besu/genesis-hash\"\nUNKNOWN=$(printf \"0x%064d\" 0)\ncast rpc --rpc-url \"$RPC_URL\" eth_getTransactionReceipt \"$UNKNOWN\""
   ],
   "12": [
-    "Use the funded wallet created in Lab reference. Run these from the learner repository. The named development wallet is encrypted and Forge prompts for its password. Use a legacy transaction for the local Berlin fixture. Deployment output goes in the private lab directory.",
-    "mkdir -p contracts/lib\n# Clone each library only if its destination does not already exist.\ngit clone --depth 1 --branch v5.4.0 https://github.com/OpenZeppelin/openzeppelin-contracts.git contracts/lib/openzeppelin-contracts\ngit clone https://github.com/foundry-rs/forge-std.git contracts/lib/forge-std\ngit -C contracts/lib/forge-std checkout --detach 15b2df92a05d4d2f76a06653872fefb287e0e01c\n(cd contracts && forge build && forge test --match-path \"test/WUSD*.t.sol\" -vv)\nLAB=\"$HOME/wusd-course/wusd-lab-private\"\nRPC_URL=http://127.0.0.1:8545\nADMIN=$(cat \"$LAB/besu/funded-address\")\ncast chain-id --rpc-url \"$RPC_URL\"\ncast balance \"$ADMIN\" --rpc-url \"$RPC_URL\"\n(cd contracts && forge create src/WUSD.sol:WUSD --keystore \"$LAB/keystores/deployer\" \\\n  --rpc-url \"$RPC_URL\" --legacy --broadcast --json --constructor-args \"$ADMIN\" \"$ADMIN\") >\"$LAB/deploy.json\"\nWUSD_ADDRESS=$(jq -er .deployedTo \"$LAB/deploy.json\")\ncast code \"$WUSD_ADDRESS\" --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" \"symbol()(string)\" --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" \"decimals()(uint8)\" --rpc-url \"$RPC_URL\""
+    "Install the pinned Foundry libraries, then deploy with the encrypted development wallet from Lesson 10. Forge prompts for its password. If you paused Besu, start it again with the same state directory from Lab reference. This lab verifies the local chain identity and saves deployment evidence outside Git. Expect wUSD and 6 decimals. The optional Git step adds a local exclusion for these library checkouts until Lesson 14 adds the shared ignore rule.",
+    [
+      [
+        "Build the contract and run its tests",
+        "cd ~/wusd-course/wusd-lab\nmkdir -p contracts/lib\nif [ ! -d contracts/lib/openzeppelin-contracts/.git ]; then\n  git clone --depth 1 --branch v5.4.0 https://github.com/OpenZeppelin/openzeppelin-contracts.git contracts/lib/openzeppelin-contracts\nfi\nif [ ! -d contracts/lib/forge-std/.git ]; then\n  git clone https://github.com/foundry-rs/forge-std.git contracts/lib/forge-std\nfi\ngit -C contracts/lib/forge-std checkout --detach 15b2df92a05d4d2f76a06653872fefb287e0e01c\n(cd contracts && forge build && forge test --match-path \"test/WUSD*.t.sol\" -vv)"
+      ],
+      [
+        "Deploy wUSD and save the evidence",
+        "(\nset -euo pipefail\ncd ~/wusd-course/wusd-lab\numask 077\nLAB=\"$HOME/wusd-course/wusd-lab-private\"\nRPC_URL=http://127.0.0.1:8545\nADMIN=$(cat \"$LAB/besu/funded-address\")\nRECORD=\"$LAB/lesson-12-deployment\"\nmkdir -p \"$RECORD\"\n[[ $(cast chain-id --rpc-url \"$RPC_URL\") == 1337 ]]\nGENESIS=$(cast block 0 --field hash --rpc-url \"$RPC_URL\")\n[[ \"$GENESIS\" == \"$(cat \"$LAB/besu/genesis-hash\")\" ]]\ncast balance \"$ADMIN\" --rpc-url \"$RPC_URL\"\nif [ ! -f \"$RECORD/deploy.json\" ]; then\n  result=$(mktemp \"$RECORD/forge.XXXXXX\")\n  if ! (cd contracts && forge create src/WUSD.sol:WUSD --keystore \"$LAB/keystores/deployer\" \\\n    --rpc-url \"$RPC_URL\" --legacy --broadcast --json --constructor-args \"$ADMIN\" \"$ADMIN\") >\"$result\"; then\n    printf \"Forge failed. Review %s and the chain before sending again.\\n\" \"$result\" >&2\n    exit 1\n  fi\n  jq -e '.deployedTo and .transactionHash' \"$result\" >/dev/null\n  mv -- \"$result\" \"$RECORD/deploy.json\"\n  cp contracts/src/WUSD.sol contracts/foundry.toml \"$RECORD/\"\n  (cd contracts && forge inspect src/WUSD.sol:WUSD abi --json) >\"$RECORD/abi.json\"\n  forge --version >\"$RECORD/forge-version.txt\"\nfi\nWUSD_ADDRESS=$(jq -er .deployedTo \"$RECORD/deploy.json\")\nTX=$(jq -er .transactionHash \"$RECORD/deploy.json\")\nRUNTIME=$(cast code \"$WUSD_ADDRESS\" --rpc-url \"$RPC_URL\")\n[[ \"$RUNTIME\" != 0x ]]\nRUNTIME_HASH=$(cast keccak \"$RUNTIME\")\nif [ -f \"$RECORD/runtime-hash\" ]; then\n  [[ \"$RUNTIME_HASH\" == \"$(cat \"$RECORD/runtime-hash\")\" ]] || { echo \"Runtime hash mismatch. Saved evidence is intact.\" >&2; exit 1; }\nfi\nif [ ! -f \"$RECORD/receipt.json\" ]; then\n  receipt=$(mktemp \"$RECORD/receipt.XXXXXX\")\n  cast receipt \"$TX\" --json --rpc-url \"$RPC_URL\" >\"$receipt\"\n  jq -e '(.data // .).transactionHash' \"$receipt\" >/dev/null\n  mv -- \"$receipt\" \"$RECORD/receipt.json\"\nfi\nif [ ! -f \"$RECORD/runtime-hash\" ]; then\n  printf \"%s\\n\" \"$RUNTIME\" >\"$RECORD/runtime.hex\"\n  printf \"%s\\n\" \"$GENESIS\" >\"$RECORD/genesis-hash\"\n  printf \"%s\\n\" \"$RUNTIME_HASH\" >\"$RECORD/runtime-hash\"\nfi\ncat \"$RECORD/deploy.json\"\ncast call \"$WUSD_ADDRESS\" \"symbol()(string)\" --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" \"decimals()(uint8)\" --rpc-url \"$RPC_URL\"\n)"
+      ]
+    ]
   ],
   "14": [
-    "The new contract has different bytecode. Deploy the Lesson 14 version in the development lab before using its burn methods. Run the Foundry burn tests and inspect the ABI for the event the Java indexer decodes.",
-    "(cd contracts && forge test --match-path 'test/WUSD*.t.sol' -vv)\n(cd contracts && forge inspect src/WUSD.sol:WUSD abi)"
+    "Run the burn tests and inspect the ABI first. Deploy the changed contract to the same funded development chain. This creates a separate contract address and preserves the Lesson 12 deployment. The new instance should have zero supply. The Foundry tests exercise actual burns against their own test state. Finish runs a full mint and burn with the bridge and bank.",
+    [
+      [
+        "Run burn tests and inspect the ABI",
+        "cd ~/wusd-course/wusd-lab\n(cd contracts && forge test --match-path 'test/WUSD*.t.sol' -vv)\n(cd contracts && forge inspect src/WUSD.sol:WUSD abi)"
+      ],
+      [
+        "Deploy the burn-capable version",
+        "(\nset -euo pipefail\ncd ~/wusd-course/wusd-lab\numask 077\nLAB=\"$HOME/wusd-course/wusd-lab-private\"\nRPC_URL=http://127.0.0.1:8545\nADMIN=$(cat \"$LAB/besu/funded-address\")\nRECORD=\"$LAB/lesson-14-deployment\"\nmkdir -p \"$RECORD\"\n[[ $(cast chain-id --rpc-url \"$RPC_URL\") == 1337 ]]\nGENESIS=$(cast block 0 --field hash --rpc-url \"$RPC_URL\")\n[[ \"$GENESIS\" == \"$(cat \"$LAB/besu/genesis-hash\")\" ]]\ncast balance \"$ADMIN\" --rpc-url \"$RPC_URL\"\nif [ ! -f \"$RECORD/deploy.json\" ]; then\n  result=$(mktemp \"$RECORD/forge.XXXXXX\")\n  if ! (cd contracts && forge create src/WUSD.sol:WUSD --keystore \"$LAB/keystores/deployer\" \\\n    --rpc-url \"$RPC_URL\" --legacy --broadcast --json --constructor-args \"$ADMIN\" \"$ADMIN\") >\"$result\"; then\n    printf \"Forge failed. Review %s and the chain before sending again.\\n\" \"$result\" >&2\n    exit 1\n  fi\n  jq -e '.deployedTo and .transactionHash' \"$result\" >/dev/null\n  mv -- \"$result\" \"$RECORD/deploy.json\"\n  cp contracts/src/WUSD.sol contracts/foundry.toml \"$RECORD/\"\n  (cd contracts && forge inspect src/WUSD.sol:WUSD abi --json) >\"$RECORD/abi.json\"\n  forge --version >\"$RECORD/forge-version.txt\"\nfi\nWUSD_ADDRESS=$(jq -er .deployedTo \"$RECORD/deploy.json\")\nTX=$(jq -er .transactionHash \"$RECORD/deploy.json\")\nRUNTIME=$(cast code \"$WUSD_ADDRESS\" --rpc-url \"$RPC_URL\")\n[[ \"$RUNTIME\" != 0x ]]\nRUNTIME_HASH=$(cast keccak \"$RUNTIME\")\nif [ -f \"$RECORD/runtime-hash\" ]; then\n  [[ \"$RUNTIME_HASH\" == \"$(cat \"$RECORD/runtime-hash\")\" ]] || { echo \"Runtime hash mismatch. Saved evidence is intact.\" >&2; exit 1; }\nfi\nif [ ! -f \"$RECORD/receipt.json\" ]; then\n  receipt=$(mktemp \"$RECORD/receipt.XXXXXX\")\n  cast receipt \"$TX\" --json --rpc-url \"$RPC_URL\" >\"$receipt\"\n  jq -e '(.data // .).transactionHash' \"$receipt\" >/dev/null\n  mv -- \"$receipt\" \"$RECORD/receipt.json\"\nfi\nif [ ! -f \"$RECORD/runtime-hash\" ]; then\n  printf \"%s\\n\" \"$RUNTIME\" >\"$RECORD/runtime.hex\"\n  printf \"%s\\n\" \"$GENESIS\" >\"$RECORD/genesis-hash\"\n  printf \"%s\\n\" \"$RUNTIME_HASH\" >\"$RECORD/runtime-hash\"\nfi\ncat \"$RECORD/deploy.json\"\ncast call \"$WUSD_ADDRESS\" \"symbol()(string)\" --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" \"decimals()(uint8)\" --rpc-url \"$RPC_URL\"\ncast call \"$WUSD_ADDRESS\" \"totalSupply()(uint256)\" --rpc-url \"$RPC_URL\"\n)"
+      ]
+    ]
   ],
   "18": [
     "Download StructuredConcurrencyLab.java to the lab-tools directory using the full listing on this page. Run it without adding it to your learner source tree.",
     "java --enable-preview --source 25 \"$HOME/wusd-course/lab-tools/StructuredConcurrencyLab.java\""
+  ],
+  "20": [
+    "Use the standalone Java 25 program from Lesson 18 to make a short Flight Recording. It gives you JVM evidence without applying load to a running settlement service. If the source is missing, download it again from Lesson 18.",
+    [
+      [
+        "Record a short Java process",
+        "ARTIFACT=\"$HOME/wusd-course/wusd-lab-private/performance\"\nmkdir -p \"$ARTIFACT\"\nREPORT=$(mktemp \"$ARTIFACT/lesson-20-XXXXXX.jfr\")\njava \"-XX:StartFlightRecording=filename=$REPORT,settings=profile\" --enable-preview --source 25 \"$HOME/wusd-course/lab-tools/StructuredConcurrencyLab.java\"\njfr summary \"$REPORT\""
+      ]
+    ]
   ],
   "21": [
     "Run the manifest verification in this lesson now. Return to this deployment exercise after the Finish page tags your assembled source as wusd-course-finished. Later lessons supply the recovery tooling and the final runtime fixes. Save kubernetes-recovery.sh into lab-tools using the linked lab guide. Use Bash, Java 25, Docker, k3d, kubectl, jq, OpenSSL, Python 3.11+, age, curl and Foundry. Keep your finished project and private state directory for Lesson 24. The lab uses loopback ports and simulated funds.",
